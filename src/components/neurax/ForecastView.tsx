@@ -93,7 +93,7 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
             <span>Traffic Forecast (next 15 to 60 minutes)</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Speed forecast learned from real New York City road speeds, applied to the demo city network. The shaded range covers about 8 in 10 outcomes.
+            Speed forecast learned from real New York City road speeds, applied to the demo city network. The "Likely" range held in about 8 of 10 test cases.
           </p>
         </div>
 
