@@ -333,7 +333,7 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
-              <span>NeuraX AI Situational Dispatch Briefing</span>
+              <span>NeuraX Dispatch Briefing</span>
               <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                 <Radio className="w-2.5 h-2.5 animate-pulse text-emerald-600" />
                 Live Tactical
