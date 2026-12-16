@@ -36,9 +36,9 @@ export const KPIRibbon: React.FC<KPIRibbonProps> = ({
             {kpis.avg_speed_kmh}
             <span className="text-xs font-medium text-slate-500">km/h</span>
           </div>
-          <div className="flex items-center gap-1 text-[11px] text-emerald-600 font-medium mt-1">
+          <div className="flex items-center gap-1 text-[11px] text-slate-500 font-medium mt-1">
             <TrendingUp className="w-3 h-3" />
-            <span>+2.4% vs 1h ago</span>
+            <span>Demo network</span>
           </div>
         </div>
       </div>
