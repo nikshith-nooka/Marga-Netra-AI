@@ -56,7 +56,7 @@ export const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) =>
 
   // 4 sequential steps displayed "one after one" across the 10 seconds:
   // Step 1 (0.0s - 2.5s): Problem question
-  // Step 2 (2.5s - 5.0s): Introduction question: What is MargaMetra?
+  // Step 2 (2.5s - 5.0s): Introduction question: What is MargaNetra?
   // Step 3 (5.0s - 7.5s): Continuous Optical Surveillance
   // Step 4 (7.5s - 10.0s): Smart Route Guidance Solution
   const step =
@@ -73,27 +73,27 @@ export const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) =>
     },
     {
       step: 2,
-      tag: 'ABOUT MARGAMETRA',
+      tag: 'ABOUT MARGANETRA',
       icon: Navigation,
-      title: 'What is MargaMetra?',
+      title: 'What is MargaNetra?',
       description:
-        'An AI-driven Intelligent Urban Traffic & Congestion Management System built for arterial highways.',
+        'A city traffic dashboard: a street map with alerts, a 3D globe of typical traffic, and road-by-road forecasts.',
     },
     {
       step: 3,
-      tag: 'REAL-TIME DETECTION',
+      tag: 'SEE TRAFFIC',
       icon: Eye,
-      title: 'Continuous Optical Surveillance',
+      title: 'Traffic at a Glance',
       description:
-        'Analyzes lane density and flow velocity in real time to detect bottlenecks before gridlock occurs.',
+        'Live road speeds for New York City, typical traffic for any other place, and the alerts you report.',
     },
     {
       step: 4,
-      tag: 'AUTONOMOUS GUIDANCE',
+      tag: 'PLAN AHEAD',
       icon: Route,
-      title: 'Smart Route Guidance & Bypass',
+      title: 'Forecasts & Detours',
       description:
-        'Dynamically redirects vehicles into clear alternative corridors for faster, safer journeys.',
+        'See how a road is likely to change over the next hour and which nearby roads can take the load.',
     },
   ];
 
@@ -124,11 +124,6 @@ export const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) =>
           className="w-full h-full object-cover"
         >
           <source src="/intro-10s.mp4" type="video/mp4" />
-          <source src="/intro-video.mp4" type="video/mp4" />
-          <source
-            src="https://videos.pexels.com/video-files/2103099/2103099-hd_1920_1080_30fps.mp4"
-            type="video/mp4"
-          />
         </video>
       </div>
 
@@ -142,7 +137,7 @@ export const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) =>
           </div>
           <div>
             <span className="text-sm font-black tracking-widest text-white uppercase block leading-none">
-              MargaMetra
+              MargaNetra
             </span>
             <span className="text-[10px] text-white/80 font-mono tracking-wider">
               AI TRAFFIC INTELLIGENCE
