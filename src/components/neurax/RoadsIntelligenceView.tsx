@@ -284,6 +284,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
           <div className="flex items-center gap-1.5">
             <span className="text-xs text-slate-500 font-medium">Risk:</span>
             <select
+              aria-label="Filter by risk"
               value={filterRisk}
               onChange={(e) => { setFilterRisk(e.target.value); setPage(1); }}
               className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-700 focus:outline-hidden"
@@ -303,6 +304,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
           <div className="flex items-center gap-1.5">
             <span className="text-xs text-slate-500 font-medium">Sort:</span>
             <select
+              aria-label="Sort roads by"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
               className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-700 focus:outline-hidden"
