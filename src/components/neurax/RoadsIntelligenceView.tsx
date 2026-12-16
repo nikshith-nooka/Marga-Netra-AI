@@ -474,6 +474,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
 
           <div className="flex items-center gap-2">
             <button
+              aria-label="Previous page"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page === 1}
               className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
@@ -484,6 +485,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
               Page {page} of {totalPages}
             </span>
             <button
+              aria-label="Next page"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
               className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
