@@ -18,6 +18,10 @@ describe('NYC live speeds', () => {
     ]);
   });
 
+  it('drops a last pair cut in the middle of a number', () => {
+    expect(parseLinkPoints('40.73744,-73.85188 40.737015,-73.85373 40.73673,-73.8')).toHaveLength(2);
+  });
+
   it('keeps the newest reading per link and converts mph to km/h', () => {
     const d = parseSpeeds([
       row('1', '30', '2026-12-11T13:13:17.000'),
@@ -29,6 +33,11 @@ describe('NYC live speeds', () => {
     expect(d.links[0].band).toBe('fast');
     expect(d.links[1].band).toBe('stop');
     expect(d.asOf).toBe('2026-12-11T13:13:17.000');
+  });
+
+  it('treats 0 as no reading and uses the last real one', () => {
+    const d = parseSpeeds([row('1', '0', '2026-12-11T13:13:17.000'), row('1', '20', '2026-12-11T13:08:00.000')]);
+    expect(d.links.map((l) => l.speedKmh)).toEqual([32]);
   });
 
   it('skips bad rows', () => {
