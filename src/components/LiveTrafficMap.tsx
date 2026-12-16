@@ -39,7 +39,6 @@ const SPEED_COLORS = { fast: '#10b981', slow: '#f59e0b', stop: '#ef4444' };
 
 // Draw (or redraw after a style switch) the NYC road speed lines.
 function applySpeedLayer(map: maplibregl.Map, data: LiveSpeeds | null, visible: boolean) {
-  if (!map.isStyleLoaded()) return;
   const geo = toGeoJson(data || { asOf: null, links: [] });
   const src = map.getSource('live-speeds') as maplibregl.GeoJSONSource | undefined;
   if (src) src.setData(geo as any);
@@ -84,6 +83,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
   const [speeds, setSpeeds] = useState<LiveSpeeds | null>(null);
   const [speedsFailed, setSpeedsFailed] = useState(false);
   const speedsRef = useRef<{ data: LiveSpeeds | null; visible: boolean }>({ data: null, visible: showTrafficLayer });
+  const styleReady = useRef(false); // isStyleLoaded() stays false while tiles load, so track it here
   const clickRef = useRef(onMapClick);
   clickRef.current = onMapClick;
 
@@ -102,7 +102,10 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
       attributionControl: { compact: true }
     });
     m.on('click', (e: maplibregl.MapMouseEvent) => clickRef.current?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }));
-    m.on('style.load', () => applySpeedLayer(m, speedsRef.current.data, speedsRef.current.visible));
+    m.on('style.load', () => {
+      styleReady.current = true;
+      applySpeedLayer(m, speedsRef.current.data, speedsRef.current.visible);
+    });
     setMap(m);
     return () => m.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -116,6 +119,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
       .then((style) => {
         if (cancelled) return;
         setMapError(false);
+        styleReady.current = false;
         map.setStyle(style as any, { diff: false });
       })
       .catch(() => !cancelled && setMapError(true));
@@ -152,7 +156,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
 
   useEffect(() => {
     speedsRef.current = { data: speeds, visible: showTrafficLayer };
-    if (map) applySpeedLayer(map, speeds, showTrafficLayer);
+    if (map && styleReady.current) applySpeedLayer(map, speeds, showTrafficLayer);
   }, [map, speeds, showTrafficLayer]);
 
   // One map marker per incident.
@@ -407,7 +411,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
               {speedsFailed
                 ? '· live speeds unavailable right now'
                 : haveSpeeds
-                ? `· New York City only${inNyc ? '' : ' (open New York)'} · as of ${formatAsOf(speeds!.asOf)}`
+                ? `· New York City only${inNyc ? '' : ' (open New York)'} · last reading ${formatAsOf(speeds!.asOf)}`
                 : '· loading New York City speeds…'}
             </span>
           </div>
