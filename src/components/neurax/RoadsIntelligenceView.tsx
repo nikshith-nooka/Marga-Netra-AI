@@ -177,7 +177,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
             <div>
               <div className="font-bold text-amber-300">Why 414 roads are Optimal at 11:55 PM:</div>
               <div className="text-[11px] text-amber-100/90 mt-0.5 leading-relaxed">
-                The pipeline's raw sensor snapshot file was logged at <strong>11:55 PM (midnight)</strong>, when commuter traffic has dissipated and nearly the entire city experiences empty free-flow conditions. Switch to <strong>Morning Peak (09:00 AM)</strong> or <strong>Evening Peak (06:30 PM)</strong> above to analyze realistic daytime traffic with 30–38 critical bottlenecks, 86–90 elevated corridors, and 160 monitored arterials.
+                This sample snapshot is set at <strong>11:55 PM (midnight)</strong>, when commuter traffic has dissipated and nearly the entire city experiences empty free-flow conditions. Switch to <strong>Morning Peak (09:00 AM)</strong> or <strong>Evening Peak (06:30 PM)</strong> above to analyze realistic daytime traffic with 30–38 critical bottlenecks, 86–90 elevated corridors, and 160 monitored arterials.
               </div>
             </div>
           </div>
@@ -185,7 +185,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
           <div className="mt-3.5 pt-3 border-t border-slate-700/60 flex items-center gap-2 text-xs text-slate-300">
             <Activity className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span>
-              Dynamic daytime flow telemetry applied. Showing realistic corridor congestion, queuing queues, and AI mitigation policies.
+              Sample daytime traffic for the demo city: where roads slow down, how long queues get, and what could help.
             </span>
           </div>
         )}
@@ -201,7 +201,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
             </span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time multi-sensor telemetry, capacity utilization, and AI operational recommendations across all corridors.
+            Sample speed, flow, queue and a suggested action for every road in the demo city.
           </p>
         </div>
 
@@ -329,7 +329,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
                 <th className="px-4 py-3">Speed / Free-Flow</th>
                 <th className="px-4 py-3">Flow & Queue</th>
                 <th className="px-4 py-3">Risk Status</th>
-                <th className="px-4 py-3">AI Recommendation</th>
+                <th className="px-4 py-3">Suggested Action</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
