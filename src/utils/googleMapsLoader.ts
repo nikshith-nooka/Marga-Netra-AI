@@ -1,8 +1,8 @@
 let loaderPromise: Promise<void> | null = null;
 
-export const DEMO_KEY = "AIzaSyBuLXU75u8g6kBz4NyqdxEFalDPLwC9tXI";
-export const GOOGLE_MAPS_API_KEY =
-  (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY || DEMO_KEY;
+// The Maps key comes from the VITE_GOOGLE_MAPS_API_KEY setting (Netlify: Site configuration > Environment variables).
+// It is never written in the code. Restrict it in Google Cloud to this site and the Maps JavaScript API.
+export const GOOGLE_MAPS_API_KEY: string = (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY || "";
 
 export function loadGoogleMapsScript(): Promise<void> {
 
@@ -23,7 +23,11 @@ export function loadGoogleMapsScript(): Promise<void> {
       return;
     }
 
-    const apiKey = (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY || DEMO_KEY;
+    const apiKey = GOOGLE_MAPS_API_KEY;
+    if (!apiKey) {
+      reject(new Error('Google Maps is not configured (VITE_GOOGLE_MAPS_API_KEY is missing).'));
+      return;
+    }
     const script = document.createElement('script');
     script.setAttribute('data-gmaps-loader', 'true');
     script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places,geometry,marker&v=weekly`;

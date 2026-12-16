@@ -242,6 +242,16 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
     });
   };
 
+  // Without a Maps key the rest of the app still works; the map area says why it is empty.
+  if (!GOOGLE_MAPS_API_KEY) {
+    return (
+      <div className="relative w-full h-full min-h-[460px] rounded-2xl border border-white/10 bg-slate-950/80 flex flex-col items-center justify-center gap-2 p-8 text-center">
+        <p className="text-slate-200 font-semibold">Live map unavailable</p>
+        <p className="text-slate-400 text-sm max-w-sm">The map needs a Google Maps key (VITE_GOOGLE_MAPS_API_KEY). Traffic analysis below still works.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="relative w-full h-full min-h-[460px] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-slate-950/80 backdrop-blur-xl">
       <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
