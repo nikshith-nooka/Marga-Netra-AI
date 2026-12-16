@@ -209,7 +209,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
       )}
 
       {/* Map HUD buttons */}
-      <div className="absolute top-3.5 right-3.5 z-10 flex flex-col gap-1.5">
+      <div className="absolute top-16 sm:top-3.5 right-3.5 z-10 flex flex-col gap-1.5">
         <div className="bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 rounded-xl flex flex-col overflow-hidden shadow-xl">
           <button
             id="map-zoom-in-btn"
