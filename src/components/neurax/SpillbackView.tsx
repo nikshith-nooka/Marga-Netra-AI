@@ -52,7 +52,7 @@ export const SpillbackView: React.FC<SpillbackViewProps> = ({
             <span>Incident Intelligence & Graph-Based Spillback Propagation</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Deterministic Lighthill-Whitham-Richards (LWR) kinematic wave shockwave tracing along road topology.
+            How a queue could back up along the demo roads, assuming it grows backwards at 12 km/h. Queue sizes are examples.
           </p>
         </div>
 
@@ -81,6 +81,7 @@ export const SpillbackView: React.FC<SpillbackViewProps> = ({
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value.toUpperCase())}
               placeholder="R0435"
+              aria-label="Road to trace"
               className="w-24 px-3 py-1.5 text-xs font-mono font-bold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-hidden focus:border-amber-500"
             />
             <button
@@ -247,7 +248,7 @@ export const SpillbackView: React.FC<SpillbackViewProps> = ({
       <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
         <h3 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
           <Users className="w-4 h-4 text-blue-600" />
-          <span>Affected Commuter Origin-Destination (OD) Demand Flows</span>
+          <span>Affected Commuter Origin-Destination (OD) Demand Flows (example)</span>
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {spillbackData.affected_od_pairs.map((od, i) => (
