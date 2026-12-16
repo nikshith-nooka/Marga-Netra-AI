@@ -1,9 +1,10 @@
-import React, { useState, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import Globe from 'react-globe.gl';
 import {
   analyzeLocationTraffic,
   geocodeLocation,
   getCityTrafficSnapshot,
+  typicalCityStatus,
   LocationTrafficAnalysis,
   CityTrafficSnapshot,
 } from '../services/trafficService';
@@ -14,11 +15,11 @@ import { Search, X, ArrowLeft, RefreshCw, Car, AlertTriangle, MapPin, Navigation
 
 interface GlobePageProps {
   onBack?: () => void;
-  onOpenGoogleMaps?: (coords: { lat: number; lng: number }, name?: string) => void;
+  onOpenMap?: (coords: { lat: number; lng: number }, name?: string) => void;
   onOpenNeuraX?: () => void;
 }
 
-export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, onOpenNeuraX }) => {
+export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenMap, onOpenNeuraX }) => {
   const [locationAnalysis, setLocationAnalysis] = useState<LocationTrafficAnalysis | null>(null);
   const [citySnapshot, setCitySnapshot] = useState<CityTrafficSnapshot | null>(null);
   const [analysisType, setAnalysisType] = useState<'location' | 'city' | null>(null);
@@ -44,6 +45,12 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
 
   const [panelTitle, setPanelTitle] = useState('Traffic & Incident Intelligence');
   const [trafficPoints, setTrafficPoints] = useState<any[]>([]);
+
+  // City label colours: typical traffic for each city's local time right now (an estimate, not live).
+  const cityLabels = useMemo(
+    () => majorCities.map((c) => ({ ...c, trafficStatus: typicalCityStatus(c.lng, new Date()).status })),
+    []
+  );
 
   useLayoutEffect(() => {
     const updateDimensions = () => {
@@ -91,7 +98,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
       setAnalysisType('location');
       const latStr = lat >= 0 ? `${lat.toFixed(4)}°N` : `${Math.abs(lat).toFixed(4)}°S`;
       const lngStr = lng >= 0 ? `${lng.toFixed(4)}°E` : `${Math.abs(lng).toFixed(4)}°W`;
-      openPanel(locationName || `Pinpoint Sector (${latStr}, ${lngStr})`);
+      openPanel(locationName || `${latStr}, ${lngStr}`);
 
       try {
         const analysis = await analyzeLocationTraffic(lat, lng, locationName);
@@ -103,7 +110,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
           {
             lat,
             lng,
-            name: `📍 Pinpoint Target: ${analysis.pinpointGeo?.pinpointTitle || analysis.locationName} [${analysis.condition.toUpperCase()} FLOW]`,
+            name: `📍 ${analysis.pinpointGeo?.pinpointTitle || analysis.locationName} (typical: ${analysis.condition})`,
             color:
               analysis.condition === 'gridlock'
                 ? '#ef4444'
@@ -117,14 +124,14 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
           ...analysis.incidents.map((inc) => ({
             lat: inc.lat,
             lng: inc.lon,
-            name: `Incident: ${inc.type} (${inc.severity}) - ${inc.locationName}`,
+            name: `Your report: ${inc.type} (${inc.severity}) - ${inc.locationName}`,
             color: inc.severity === 'Critical' ? '#ef4444' : '#f59e0b',
             radius: 0.6,
           })),
         ];
         setTrafficPoints(points);
       } catch (err) {
-        setError('Traffic analysis failed. The intelligence engine encountered a delay.');
+        setError('Could not load this place. Check your connection and try again.');
       } finally {
         setIsLoading(false);
       }
@@ -151,21 +158,21 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
           {
             lat: city.lat,
             lng: city.lng,
-            name: `${city.name} - Congestion: ${city.congestionIndex}% (${city.trafficStatus})`,
-            color: city.trafficStatus === 'Gridlock' ? '#ef4444' : '#f97316',
+            name: `${city.name} - typical congestion now: ${snapshot.congestionIndex}% (${snapshot.trafficStatus})`,
+            color: snapshot.trafficStatus === 'Gridlock' ? '#ef4444' : '#f97316',
             radius: 0.9,
           },
           ...snapshot.recentIncidents.map((inc) => ({
             lat: inc.lat,
             lng: inc.lon,
-            name: `Incident: ${inc.type} (${inc.severity})`,
+            name: `Your report: ${inc.type} (${inc.severity})`,
             color: inc.severity === 'Critical' ? '#ef4444' : '#f59e0b',
             radius: 0.6,
           })),
         ];
         setTrafficPoints(points);
       } catch (err) {
-        setError('Failed to generate city traffic snapshot.');
+        setError('Could not load this city. Check your connection and try again.');
       } finally {
         setIsLoading(false);
       }
@@ -226,9 +233,9 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
           ref={globeEl}
           width={globeDimensions.width}
           height={globeDimensions.height}
-          globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
-          bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
-          backgroundImageUrl="//unpkg.com/three-globe/example/img/night-sky.png"
+          globeImageUrl="/globe/earth-blue-marble.jpg"
+          bumpImageUrl="/globe/earth-topology.png"
+          backgroundImageUrl="/globe/night-sky.png"
           onGlobeClick={handleGlobeClick}
           atmosphereColor="#93c5fd"
           atmosphereAltitude={0.15}
@@ -257,7 +264,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
           ringMaxRadius="maxR"
           ringPropagationSpeed="propagationSpeed"
           ringRepeatPeriod="repeatPeriod"
-          labelsData={majorCities}
+          labelsData={cityLabels}
           labelLat="lat"
           labelLng="lng"
           labelText="name"
@@ -287,7 +294,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
           <div className="text-center space-y-4">
             <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
             <p className="text-blue-400 font-bold tracking-widest text-xs uppercase">
-              Initializing 3D Earth Traffic Twin...
+              Loading the 3D globe...
             </p>
           </div>
         </div>
@@ -370,19 +377,19 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
               type="button"
               onClick={onOpenNeuraX}
               className="flex items-center gap-1.5 px-3.5 py-3 rounded-2xl bg-indigo-600/90 hover:bg-indigo-600 border border-white/20 text-white font-bold text-xs shadow-2xl transition-all cursor-pointer active:scale-95 whitespace-nowrap"
-              title="Launch Neura-X AI Traffic Intelligence"
+              title="Open the Neura-X city traffic dashboard"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               <span className="hidden sm:inline">Neura-X AI</span>
             </button>
           )}
 
-          {onOpenGoogleMaps && (
+          {onOpenMap && (
             <button
               type="button"
-              onClick={() => onOpenGoogleMaps({ lat: 17.385, lng: 78.4867 }, 'Hyderabad, IN')}
+              onClick={() => onOpenMap({ lat: 17.385, lng: 78.4867 }, 'Hyderabad, IN')}
               className="flex items-center gap-1.5 px-3.5 py-3 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-white/20 text-emerald-400 font-bold text-xs shadow-2xl transition-all cursor-pointer active:scale-95 whitespace-nowrap"
-              title="Launch Live Google Maps Radar"
+              title="Open the Live Radar map"
             >
               <Radio className="w-3.5 h-3.5 animate-pulse" />
               <span className="hidden sm:inline">Live Radar</span>
@@ -402,7 +409,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
           <div className="flex-shrink-0 p-6 border-b border-slate-100 flex justify-between items-center">
             <div className="min-w-0 pr-2">
               <span className="text-[10px] font-black uppercase tracking-widest text-blue-600 block">
-                Traffic Digital Twin
+                Traffic Report
               </span>
               <h2 className="text-xl font-black text-slate-900 truncate uppercase tracking-tight">
                 {panelTitle}
@@ -427,10 +434,10 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
                 </div>
                 <div className="space-y-1">
                   <p className="text-lg font-black text-slate-900">
-                    {analysisType === 'city' ? 'SYNTHESIZING METRO TRAFFIC' : 'ANALYZING TRAFFIC CORRIDORS'}
+                    {analysisType === 'city' ? 'CHECKING CITY TRAFFIC' : 'CHECKING THIS PLACE'}
                   </p>
                   <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                    Querying Flow Sensors & Incident Databases...
+                    Looking up roads, weather and your reports...
                   </p>
                 </div>
               </div>
@@ -445,12 +452,12 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
 
             {locationAnalysis && analysisType === 'location' && clickedCoords && (
               <div className="space-y-4">
-                {onOpenGoogleMaps && (
+                {onOpenMap && (
                   <div className="px-6 pt-4">
                     <button
                       type="button"
                       onClick={() =>
-                        onOpenGoogleMaps(
+                        onOpenMap(
                           clickedCoords,
                           locationAnalysis.pinpointGeo?.pinpointTitle || locationAnalysis.locationName
                         )
@@ -459,7 +466,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
                     >
                       <Navigation className="w-4 h-4" />
                       <span>
-                        Launch Live Radar at {locationAnalysis.pinpointGeo?.locality || locationAnalysis.pinpointGeo?.pinpointTitle || 'Pinpoint Target'}
+                        Open Live Radar at {locationAnalysis.pinpointGeo?.locality || locationAnalysis.pinpointGeo?.pinpointTitle || 'this place'}
                       </span>
                     </button>
                   </div>
@@ -481,20 +488,20 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
 
             {citySnapshot && analysisType === 'city' && (
               <div className="space-y-4">
-                {onOpenGoogleMaps && (
+                {onOpenMap && (
                   <div className="px-6 pt-4">
                     <button
                       type="button"
                       onClick={() => {
                         const targetCity = majorCities.find((c) => c.name === citySnapshot.cityName);
                         if (targetCity) {
-                          onOpenGoogleMaps({ lat: targetCity.lat, lng: targetCity.lng }, targetCity.name);
+                          onOpenMap({ lat: targetCity.lat, lng: targetCity.lng }, targetCity.name);
                         }
                       }}
                       className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
                     >
                       <Navigation className="w-4 h-4" />
-                      <span>Launch Street-Level Google Live Radar</span>
+                      <span>Open Live Radar for this city</span>
                     </button>
                   </div>
                 )}
@@ -514,7 +521,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenGoogleMaps, 
         <div className="bg-white/10 backdrop-blur-md py-3 px-8 rounded-full border border-white/10 shadow-2xl flex items-center gap-2.5">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
           <p className="text-xs font-black text-white/85 uppercase tracking-[0.25em] text-center">
-            Click any place on the 3D globe or a city label to inspect traffic & incidents
+            Click any place on the globe or a city name to see typical traffic
           </p>
         </div>
       </div>
