@@ -521,7 +521,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenMap, onOpenN
         <div className="bg-white/10 backdrop-blur-md py-3 px-8 rounded-full border border-white/10 shadow-2xl flex items-center gap-2.5">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
           <p className="text-xs font-black text-white/85 uppercase tracking-[0.25em] text-center">
-            Click any place on the globe or a city name to see typical traffic
+            Click the globe or a city to see typical traffic
           </p>
         </div>
       </div>
