@@ -78,6 +78,13 @@ export async function fetchNycSpeeds(signal?: AbortSignal): Promise<LiveSpeeds> 
   return parseSpeeds(await res.json());
 }
 
+/** True when the newest reading is over an hour old: the feed can stop for days. Feed times are New York wall-clock times. */
+export function isStale(asOf: string | null, now: Date): boolean {
+  if (!asOf) return false;
+  const nyNow = Date.parse(`${now.toLocaleString('sv-SE', { timeZone: 'America/New_York' }).replace(' ', 'T')}Z`);
+  return nyNow - Date.parse(`${asOf.slice(0, 19)}Z`) > 60 * 60 * 1000;
+}
+
 export function toGeoJson(data: LiveSpeeds) {
   return {
     type: 'FeatureCollection' as const,
