@@ -66,7 +66,8 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
 
   const [selectedIncident, setSelectedIncident] = useState<TrafficIncident | null>(null);
   const [showTrafficLayer, setShowTrafficLayer] = useState(true);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  // On phones the list covers the map, so start with the map.
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 768);
 
   const [filter, setFilter] = useState<IncidentFilter>({
     type: 'all',
@@ -133,7 +134,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
                     <span className="text-base font-black text-white tracking-tight group-hover:text-blue-300 transition-colors">
                       MargaNetra Live Radar
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                       OPENSTREETMAP
                     </span>
@@ -292,7 +293,10 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
                     key={incident.id}
                     incident={incident}
                     isSelected={selectedIncident?.id === incident.id}
-                    onSelect={() => setSelectedIncident(incident)}
+                    onSelect={() => {
+                      setSelectedIncident(incident);
+                      if (window.innerWidth < 768) setIsSidebarOpen(false);
+                    }}
                     onUpvote={onUpvoteIncident}
                   />
                 ))
