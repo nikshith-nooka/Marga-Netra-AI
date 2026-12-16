@@ -225,7 +225,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
               className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-colors"
             >
               <Video className="w-3.5 h-3.5 text-blue-400" />
-              <span className="hidden sm:inline">Highway CCTV</span>
+              <span className="hidden sm:inline">Highway Video</span>
             </button>
           )}
 
