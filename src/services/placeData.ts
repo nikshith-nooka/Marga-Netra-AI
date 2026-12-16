@@ -25,7 +25,8 @@ export interface RoadsNearby {
 }
 
 const OPEN_METEO = 'https://api.open-meteo.com/v1/forecast';
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
+// Public servers, tried in order: they are often full.
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 
 async function getJson(url: string, init: RequestInit = {}, timeoutMs = 6000): Promise<any> {
   const ctrl = new AbortController();
@@ -144,10 +145,14 @@ export function parseOverpass(data: any, lat: number, lng: number): RoadsNearby 
 }
 
 export async function fetchRoads(lat: number, lng: number, radiusM = 400, classes = ALL_CLASSES): Promise<RoadsNearby> {
-  const d = await getJson(
-    OVERPASS,
-    { method: 'POST', body: new URLSearchParams({ data: overpassQuery(lat, lng, radiusM, classes) }) },
-    9000
-  );
-  return parseOverpass(d, lat, lng);
+  let lastError: unknown;
+  for (const url of OVERPASS) {
+    try {
+      const body = new URLSearchParams({ data: overpassQuery(lat, lng, radiusM, classes) });
+      return parseOverpass(await getJson(url, { method: 'POST', body }, 7000), lat, lng);
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError;
 }
