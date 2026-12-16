@@ -7,7 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { TrafficIncident } from '../types';
 import { INCIDENT_TYPE_LABELS } from './IncidentIcon';
 import { loadStyle, MapLook } from '../services/mapStyle';
-import { fetchNycSpeeds, isInNyc, LiveSpeeds, toGeoJson } from '../services/liveSpeeds';
+import { fetchNycSpeeds, isInNyc, isStale, LiveSpeeds, toGeoJson } from '../services/liveSpeeds';
 import {
   Layers,
   ZoomIn,
@@ -421,7 +421,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
               {speedsFailed
                 ? '· live speeds unavailable right now'
                 : haveSpeeds
-                ? `· New York City only${inNyc ? '' : ' (open New York)'} · last reading ${formatAsOf(speeds!.asOf)}`
+                ? `· New York City only${inNyc ? '' : ' (open New York)'} · last reading ${formatAsOf(speeds!.asOf)}, New York time${isStale(speeds!.asOf, new Date()) ? ' (old: the feed has stopped)' : ''}`
                 : '· loading New York City speeds…'}
             </span>
           </div>
