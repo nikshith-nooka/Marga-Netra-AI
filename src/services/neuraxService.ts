@@ -1417,11 +1417,7 @@ class NeuraXEngine {
     pathNodes.unshift(orig);
 
     if (corridorSegments.length === 0) {
-      // Fallback synthetic corridor if disconnected
-      pathNodes.push(dest);
-      corridorSegments.push('R0001', 'R0003');
-      totalDistKm = 3.2;
-      normalTravelTimeMin = 8.5;
+      throw new Error(`No route from ${orig} to ${dest} in the demo city. Junctions run from N001 to N120.`);
     }
 
     // Intermediate preempted signals
