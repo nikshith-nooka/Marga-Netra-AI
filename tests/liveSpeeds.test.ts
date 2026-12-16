@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandFor, isInNyc, parseLinkPoints, parseSpeeds, toGeoJson } from '../src/services/liveSpeeds';
+import { bandFor, isInNyc, isStale, parseLinkPoints, parseSpeeds, toGeoJson } from '../src/services/liveSpeeds';
 
 const row = (id: string, mph: string, asOf: string) => ({
   link_id: id,
@@ -58,5 +58,15 @@ describe('NYC live speeds', () => {
     const g = toGeoJson(parseSpeeds([row('9', '20', '2026-12-11T13:00:00')]));
     expect(g.features[0].geometry.type).toBe('LineString');
     expect(g.features[0].properties.band).toBe('slow');
+  });
+});
+
+describe('age of the newest reading', () => {
+  it('compares New York wall-clock times', () => {
+    const now = new Date('2026-12-16T19:42:00Z'); // 14:42 in New York
+    expect(isStale('2026-12-16T14:20:00.000', now)).toBe(false);
+    expect(isStale('2026-12-16T13:20:00.000', now)).toBe(true);
+    expect(isStale('2026-12-11T13:13:17.000', now)).toBe(true);
+    expect(isStale(null, now)).toBe(false);
   });
 });
