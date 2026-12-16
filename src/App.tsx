@@ -15,13 +15,14 @@ import {
   Radio,
   Navigation2
 } from 'lucide-react';
-import { EarthGlobeView } from './components/EarthGlobeView';
 import { GlobePage } from './components/GlobePage';
 import { IntroAnimation } from './components/IntroAnimation';
 import { LiveRadarPage } from './components/LiveRadarPage';
 import { NeuraXDashboard } from './components/neurax/NeuraXDashboard';
 import { INITIAL_INCIDENTS } from './mockData';
 import { TrafficIncident } from './types';
+import { addFeedback, listReports, saveReport } from './services/localStore';
+import { geocodeLocation } from './services/trafficService';
 
 interface UserProfile {
   name: string;
@@ -40,21 +41,16 @@ export default function App() {
   const [radarCoords, setRadarCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [radarCityName, setRadarCityName] = useState<string | null>(null);
   const [incidents, setIncidents] = useState<TrafficIncident[]>(INITIAL_INCIDENTS);
-  const [quotaExceeded, setQuotaExceeded] = useState(false);
 
   const [videoSrc, setVideoSrc] = useState<string>('/pexels-traffic.mp4');
   const [videoPoster, setVideoPoster] = useState<string>('/pexels-poster.jpg');
   const [customVideoName, setCustomVideoName] = useState<string | null>(null);
 
-  // Google Maps Quota Handling (Tier 1 & Tier 2 defense)
+  // Reports you made earlier on this device come back first.
   useEffect(() => {
-    const handleQuotaExceeded = () => {
-      setQuotaExceeded(true);
-    };
-    window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
-    return () => {
-      window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
-    };
+    listReports()
+      .then((saved) => saved.length && setIncidents((prev) => [...saved, ...prev.filter((p) => !saved.some((s) => s.id === p.id))]))
+      .catch(() => {});
   }, []);
 
   // Authentication state
@@ -141,7 +137,7 @@ export default function App() {
     setIsNeuraXOpen(true);
     setIsGlobeViewOpen(false);
     setIsLiveRadarOpen(false);
-    showToast(`Welcome back, ${formattedName}! Neura-X Intelligence Initialized.`);
+    showToast(`Welcome back, ${formattedName}!`);
   };
 
   // Quick Demo Login
@@ -155,7 +151,7 @@ export default function App() {
     setIsNeuraXOpen(true);
     setIsGlobeViewOpen(false);
     setIsLiveRadarOpen(false);
-    showToast(`Signed in as ${name} (${role}) • Neura-X Command Active`);
+    showToast(`Signed in as ${name} (${role})`);
   };
 
   const handleLogout = () => {
@@ -165,28 +161,41 @@ export default function App() {
   };
 
   // Handle incident report submit
-  const handleReportSubmit = (e: React.FormEvent) => {
+  const handleReportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reportTitle.trim() || !reportLocation.trim()) return;
+
+    // Place the pin where the user clicked, or where the typed place is (no more random spots).
+    let coords = radarCoords;
+    if (!coords) {
+      try {
+        const g = await geocodeLocation(reportLocation);
+        coords = { lat: g.lat, lng: g.lng };
+      } catch {
+        showToast('Could not find that place. Click the map where it happened instead.');
+        return;
+      }
+    }
 
     setIsSubmitted(true);
     const newIncident: TrafficIncident = {
       id: `inc-user-${Date.now()}`,
       type: reportType,
       title: reportTitle.trim(),
-      description: reportDetails.trim() || 'Reported by field officer via surveillance terminal.',
+      description: reportDetails.trim() || 'Reported from the Live Radar.',
       locationName: reportLocation.trim(),
-      lat: radarCoords ? radarCoords.lat : 37.7749 + (Math.random() - 0.5) * 0.05,
-      lng: radarCoords ? radarCoords.lng : -122.4194 + (Math.random() - 0.5) * 0.05,
+      lat: coords.lat,
+      lng: coords.lng,
       severity: reportType === 'accident' ? 'critical' : reportType === 'road_closure' ? 'moderate' : 'minor',
       reportedAt: new Date().toISOString(),
-      reportedBy: currentUser ? currentUser.name : 'Surveillance_Unit',
+      reportedBy: currentUser ? currentUser.name : 'You',
       upvotes: 1,
-      verified: true,
-      laneBlocked: 'Advisory lane impact',
-      estimatedClearance: '~30 mins',
-      tags: ['Live User Report', 'Active Verification']
+      verified: false,
+      laneBlocked: 'Reported by you',
+      estimatedClearance: 'Not known yet',
+      tags: ['Your report', 'Saved on this device']
     };
+    saveReport(newIncident).catch(() => {});
 
     setTimeout(() => {
       setIncidents((prev) => [newIncident, ...prev]);
@@ -195,7 +204,7 @@ export default function App() {
       setReportTitle('');
       setReportLocation('');
       setReportDetails('');
-      showToast('Incident pinned to Google Maps Live Radar!');
+      showToast('Alert added to the Live Radar and saved on this device.');
     }, 900);
   };
 
@@ -206,24 +215,6 @@ export default function App() {
       onDragOver={handleDragOver}
       className="relative w-screen h-screen overflow-hidden bg-slate-900 select-none font-sans"
     >
-      {/* Required In-App Quota Defense Banner */}
-      {quotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
-        </div>
-      )}
-
       {/* Hidden File Input for video selection */}
       <input
         type="file"
@@ -240,13 +231,13 @@ export default function App() {
           <IntroAnimation
             onComplete={() => {
               setShowIntro(false);
-              showToast('Surveillance Grid Online • Stream Active');
+              showToast('Welcome to MargaNetra');
             }}
           />
         )}
       </AnimatePresence>
 
-      {/* VIEWPORT ROUTER: NeuraX Dashboard vs 3D Globe vs Google Maps Live Radar vs Video Optical Stream */}
+      {/* VIEWPORT ROUTER: NeuraX Dashboard vs 3D Globe vs Live Radar map vs highway video */}
       {isNeuraXOpen ? (
         <div className="absolute inset-0 w-full h-full z-40 bg-slate-100 flex flex-col overflow-hidden">
           <NeuraXDashboard
@@ -254,19 +245,19 @@ export default function App() {
               setIsNeuraXOpen(false);
               setIsGlobeViewOpen(false);
               setIsLiveRadarOpen(false);
-              showToast('Returned to Optical Highway Surveillance Stream');
+              showToast('Back to the highway video');
             }}
             onSwitchToRadar={() => {
               setIsNeuraXOpen(false);
               setIsGlobeViewOpen(false);
               setIsLiveRadarOpen(true);
-              showToast('Launched Google Maps Live Radar');
+              showToast('Opened the Live Radar map');
             }}
             onSwitchToGlobe={() => {
               setIsNeuraXOpen(false);
               setIsLiveRadarOpen(false);
               setIsGlobeViewOpen(true);
-              showToast('Launched 3D Earth Globe');
+              showToast('Opened the 3D globe');
             }}
             onLogout={() => {
               handleLogout();
@@ -278,14 +269,14 @@ export default function App() {
         <GlobePage
           onBack={() => {
             setIsGlobeViewOpen(false);
-            showToast('Returned to MargaNetra Highway Surveillance Feed');
+            showToast('Back to the highway video');
           }}
-          onOpenGoogleMaps={(coords, name) => {
+          onOpenMap={(coords, name) => {
             setIsGlobeViewOpen(false);
             setRadarCoords(coords);
             setRadarCityName(name || null);
             setIsLiveRadarOpen(true);
-            showToast(`Launched Google Live Radar at ${name || 'Coordinates'}`);
+            showToast(`Opened the Live Radar at ${name || 'this place'}`);
           }}
           onOpenNeuraX={() => {
             if (!currentUser) {
@@ -294,7 +285,7 @@ export default function App() {
               setIsGlobeViewOpen(false);
               setIsLiveRadarOpen(false);
               setIsNeuraXOpen(true);
-              showToast('Launched Neura-X AI Traffic Intelligence');
+              showToast('Opened the Neura-X city dashboard');
             }
           }}
         />
@@ -305,7 +296,7 @@ export default function App() {
           initialCityName={radarCityName}
           onBack={() => {
             setIsLiveRadarOpen(false);
-            showToast('Returned to Optical Video Surveillance');
+            showToast('Back to the highway video');
           }}
           onOpenGlobe={() => {
             setIsLiveRadarOpen(false);
@@ -318,7 +309,7 @@ export default function App() {
               setIsGlobeViewOpen(false);
               setIsLiveRadarOpen(false);
               setIsNeuraXOpen(true);
-              showToast('Launched Neura-X AI Traffic Intelligence');
+              showToast('Opened the Neura-X city dashboard');
             }
           }}
           onOpenReportModal={(prefillCoords) => {
@@ -333,7 +324,8 @@ export default function App() {
             setIncidents((prev) =>
               prev.map((inc) => (inc.id === id ? { ...inc, upvotes: inc.upvotes + 1 } : inc))
             );
-            showToast('Incident confirmation recorded on Google Maps');
+            addFeedback({ kind: 'confirm_incident', target: id, value: 'confirmed' }).catch(() => {});
+            showToast('Thanks, your confirmation is saved on this device.');
           }}
           onReplayIntro={() => setShowIntro(true)}
         />
@@ -353,8 +345,6 @@ export default function App() {
           >
             <source src={videoSrc} type="video/mp4" />
             <source src="/pexels-traffic.mp4" type="video/mp4" />
-            <source src="https://videos.pexels.com/video-files/3078522/3078522-hd_1920_1080_30fps.mp4" type="video/mp4" />
-            <source src="/traffic-bg.mp4" type="video/mp4" />
             <source src="/traffic-bg.webm" type="video/webm" />
           </video>
 
@@ -374,7 +364,7 @@ export default function App() {
                     setCustomVideoName(null);
                   }}
                   className="group flex items-center gap-2.5 pl-1.5 pr-3.5 sm:pr-4 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 backdrop-blur-xl shadow-lg shadow-black/20 transition-all active:scale-95 cursor-pointer"
-                  title="MargaNetra Intelligent Optical Core (Click to Replay Intro)"
+                  title="MargaNetra (click to replay the intro)"
                 >
                   {/* Circular White Disc with Traffic Icon */}
                   <div
@@ -400,7 +390,7 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Center: Neura-X AI, Live Radar (Google Maps) and 3D Globe Buttons */}
+              {/* Center: Neura-X AI, Live Radar and 3D Globe Buttons */}
               <div className="flex items-center gap-2 px-1">
                 <button
                   id="nav-neurax-btn"
@@ -411,11 +401,11 @@ export default function App() {
                       setIsLiveRadarOpen(false);
                     } else {
                       setIsLoginOpen(true);
-                      showToast('Please sign in to access Neura-X Intelligence Command Center');
+                      showToast('Please sign in to open the Neura-X city dashboard');
                     }
                   }}
                   className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400/50 text-white text-xs sm:text-sm font-bold tracking-tight transition-all active:scale-95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] cursor-pointer shadow-lg shadow-indigo-950/40"
-                  title="Open Neura-X AI Traffic Intelligence Command Center"
+                  title="Open the Neura-X city traffic dashboard"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                   <span>Neura-X AI</span>
@@ -431,7 +421,7 @@ export default function App() {
                     setIsGlobeViewOpen(false);
                   }}
                   className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold tracking-tight transition-all active:scale-95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] cursor-pointer"
-                  title="Open Street-Level Google Maps Live Radar"
+                  title="Open the street map with traffic alerts"
                 >
                   <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
                   <span>Live Radar</span>
@@ -444,7 +434,7 @@ export default function App() {
                     setIsLiveRadarOpen(false);
                   }}
                   className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold tracking-tight transition-all active:scale-95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] cursor-pointer"
-                  title="Open 3D Earth Globe Analysis"
+                  title="Open the 3D globe"
                 >
                   <Globe className="w-3.5 h-3.5 text-cyan-300" />
                   <span>3D Globe</span>
@@ -460,7 +450,7 @@ export default function App() {
                       handleLogout();
                     } else {
                       setIsLoginOpen(true);
-                      showToast('Officer Login / Dispatch Portal');
+                      showToast('Sign in');
                     }
                   }}
                   className="rounded-full bg-white/95 hover:bg-white active:scale-95 text-black font-semibold text-xs sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 shadow-md transition-all whitespace-nowrap tracking-tight cursor-pointer"
@@ -594,8 +584,8 @@ export default function App() {
             {isSubmitted ? (
               <div className="py-8 flex flex-col items-center justify-center text-center">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 mb-3 animate-bounce" />
-                <h3 className="text-lg font-bold text-slate-900">Incident Broadcasted</h3>
-                <p className="text-xs text-slate-500 mt-1">Logged into MargaNetra live traffic radar.</p>
+                <h3 className="text-lg font-bold text-slate-900">Alert Saved</h3>
+                <p className="text-xs text-slate-500 mt-1">Added to the Live Radar and saved on this device.</p>
               </div>
             ) : (
               <form onSubmit={handleReportSubmit} className="space-y-4">
@@ -605,7 +595,7 @@ export default function App() {
                     Report Traffic Incident
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Broadcast accidents and road closures to nearby drivers in real time.
+                    Mark an accident, closure or hazard on the map. It is saved on this device.
                   </p>
                 </div>
 
@@ -695,7 +685,7 @@ export default function App() {
                   type="submit"
                   className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-md transition-all active:scale-95"
                 >
-                  Submit Incident Alert
+                  Save Alert
                 </button>
               </form>
             )}
