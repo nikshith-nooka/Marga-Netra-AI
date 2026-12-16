@@ -99,7 +99,7 @@ export const InfrastructureView: React.FC = () => {
             </div>
           </div>
           <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 text-right">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Mean Delay Reduction</div>
+            <div className="text-[10px] uppercase font-bold text-slate-400">Mean Delay Reduction (demo)</div>
             <div className="text-sm font-extrabold text-emerald-600 font-mono">
               -{avgReduction}%
             </div>
@@ -151,6 +151,7 @@ export const InfrastructureView: React.FC = () => {
 
             <div className="flex items-center gap-2">
               <select
+                aria-label="Type of upgrade"
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-700"
@@ -162,6 +163,7 @@ export const InfrastructureView: React.FC = () => {
               </select>
 
               <select
+                aria-label="Feasibility"
                 value={filterFeasibility}
                 onChange={(e) => setFilterFeasibility(e.target.value)}
                 className="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-700"
@@ -508,14 +510,14 @@ export const InfrastructureView: React.FC = () => {
               <div className="flex items-center gap-1.5 text-emerald-800">
                 <Leaf className="w-4 h-4 text-emerald-600" />
                 <span>
-                  Air Quality Impact: <strong>-{selectedCandidate.co2_abated_kg_daily || Math.round(selectedCandidate.daily_veh_hours_saved * 1.8)} kg CO₂/day</strong>
+                  Air Quality Impact (example): <strong>-{selectedCandidate.co2_abated_kg_daily || Math.round(selectedCandidate.daily_veh_hours_saved * 1.8)} kg CO₂/day</strong>
                 </span>
               </div>
               <div className="text-emerald-800">
-                Fuel Saved: <strong>{selectedCandidate.fuel_saved_liters_daily || Math.round(selectedCandidate.daily_veh_hours_saved * 0.75)} L/day</strong>
+                Fuel Saved (example): <strong>{selectedCandidate.fuel_saved_liters_daily || Math.round(selectedCandidate.daily_veh_hours_saved * 0.75)} L/day</strong>
               </div>
               <div className="text-emerald-900 font-bold">
-                Daily Economic Value: ₹{(selectedCandidate.economic_savings_inr_daily || Math.round(selectedCandidate.daily_veh_hours_saved * 185)).toLocaleString('en-IN')}/day
+                Daily Economic Value (example): ₹{(selectedCandidate.economic_savings_inr_daily || Math.round(selectedCandidate.daily_veh_hours_saved * 185)).toLocaleString('en-IN')}/day
               </div>
             </div>
 
