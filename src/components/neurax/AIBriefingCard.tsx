@@ -814,25 +814,25 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
                 {/* Operational Gains Metrics */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                   <div className="p-2.5 rounded-xl bg-white border border-emerald-200 shadow-2xs">
-                    <div className="text-[9px] uppercase font-bold text-slate-400">Delay Saved</div>
+                    <div className="text-[9px] uppercase font-bold text-slate-400">Delay Saved (example)</div>
                     <div className="text-sm font-extrabold text-emerald-600">
                       -{briefing.recommendation.operational_gains.delay_saved_pct}% ({briefing.recommendation.operational_gains.delay_saved_min}m)
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white border border-indigo-200 shadow-2xs">
-                    <div className="text-[9px] uppercase font-bold text-slate-400">Queue Shrink</div>
+                    <div className="text-[9px] uppercase font-bold text-slate-400">Queue Shrink (example)</div>
                     <div className="text-sm font-extrabold text-indigo-600">
                       -{briefing.recommendation.operational_gains.queue_shrink_meters} m
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                    <div className="text-[9px] uppercase font-bold text-slate-400">Commuter Hours</div>
+                    <div className="text-[9px] uppercase font-bold text-slate-400">Commuter Hours (example)</div>
                     <div className="text-sm font-extrabold text-slate-800">
                       +{briefing.recommendation.operational_gains.commuter_hours_saved_daily.toLocaleString()} hrs
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white border border-emerald-200 shadow-2xs">
-                    <div className="text-[9px] uppercase font-bold text-slate-400">CO₂ Abated</div>
+                    <div className="text-[9px] uppercase font-bold text-slate-400">CO₂ Abated (example)</div>
                     <div className="text-sm font-extrabold text-emerald-700">
                       {briefing.recommendation.operational_gains.co2_abated_kg.toLocaleString()} kg
                     </div>
