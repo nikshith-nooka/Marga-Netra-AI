@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import * as maplibregl from 'maplibre-gl';
 // Bundled as a real worker file: without this the map stays blank in the production build.
@@ -34,6 +34,15 @@ interface LiveTrafficMapProps {
   onMapClick?: (coords: { lat: number; lng: number }) => void;
   onToggleTrafficLayer?: () => void;
 }
+
+const watchOnline = (cb: () => void) => {
+  window.addEventListener('online', cb);
+  window.addEventListener('offline', cb);
+  return () => {
+    window.removeEventListener('online', cb);
+    window.removeEventListener('offline', cb);
+  };
+};
 
 const SPEED_COLORS = { fast: '#10b981', slow: '#f59e0b', stop: '#ef4444' };
 
@@ -80,6 +89,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const [mapError, setMapError] = useState(false);
+  const online = useSyncExternalStore(watchOnline, () => navigator.onLine);
   const [speeds, setSpeeds] = useState<LiveSpeeds | null>(null);
   const [speedsFailed, setSpeedsFailed] = useState(false);
   const speedsRef = useRef<{ data: LiveSpeeds | null; visible: boolean }>({ data: null, visible: showTrafficLayer });
@@ -98,7 +108,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
       container: containerRef.current,
       style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#0f172a' } }] },
       center: [center.lng, center.lat],
-      zoom,
+      zoom: zoom - 1, // zoom props use 256 px tile levels; MapLibre counts 512 px tiles, one level less
       attributionControl: { compact: true }
     });
     m.on('click', (e: maplibregl.MapMouseEvent) => clickRef.current?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }));
@@ -131,8 +141,8 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
   // Camera.
   useEffect(() => {
     if (!map) return;
-    if (selectedIncident) map.easeTo({ center: [selectedIncident.lng, selectedIncident.lat], zoom: 15 });
-    else map.easeTo({ center: [center.lng, center.lat], zoom });
+    if (selectedIncident) map.easeTo({ center: [selectedIncident.lng, selectedIncident.lat], zoom: 14 });
+    else map.easeTo({ center: [center.lng, center.lat], zoom: zoom - 1 });
   }, [map, center.lat, center.lng, zoom, selectedIncident]);
 
   // Live road speeds (New York City only), refreshed every 5 minutes while the layer is on.
@@ -186,7 +196,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
 
   const handleZoomIn = () => map?.zoomIn();
   const handleZoomOut = () => map?.zoomOut();
-  const handleRecenter = () => map?.easeTo({ center: [center.lng, center.lat], zoom, bearing: 0, pitch: 0 });
+  const handleRecenter = () => map?.easeTo({ center: [center.lng, center.lat], zoom: zoom - 1, bearing: 0, pitch: 0 });
 
   const inNyc = isInNyc(center.lat, center.lng);
   const haveSpeeds = !!speeds && speeds.links.length > 0;
@@ -200,7 +210,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
         style={{ width: '100%', height: '100%' }}
       />
 
-      {mapError && (
+      {(mapError || !online) && (
         <div className="absolute inset-0 z-[5] flex items-center justify-center pointer-events-none">
           <div className="bg-slate-900/90 border border-slate-700/80 rounded-xl px-4 py-3 text-xs text-slate-300 shadow-xl">
             The map needs an internet connection. The alert list still works.
