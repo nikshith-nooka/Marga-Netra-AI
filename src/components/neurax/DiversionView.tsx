@@ -93,6 +93,7 @@ export const DiversionView: React.FC<DiversionViewProps> = ({
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value.toUpperCase())}
               placeholder="R0435"
+              aria-label="Blocked road"
               className="w-24 px-3 py-1.5 text-xs font-mono font-bold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-hidden focus:border-emerald-500"
             />
             <button
@@ -144,10 +145,10 @@ export const DiversionView: React.FC<DiversionViewProps> = ({
 
             <div className="flex items-center gap-2 text-xs">
               <span className="text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                -{activeAlertCase.adaptive_recommendation.operational_gains.delay_saved_pct}% Delay Alleviation
+                -{activeAlertCase.adaptive_recommendation.operational_gains.delay_saved_pct}% Delay Alleviation (example)
               </span>
               <span className="text-indigo-700 font-bold bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">
-                +{activeAlertCase.adaptive_recommendation.operational_gains.commuter_hours_saved_daily.toLocaleString()} Commuter Hrs
+                +{activeAlertCase.adaptive_recommendation.operational_gains.commuter_hours_saved_daily.toLocaleString()} Commuter Hrs (example)
               </span>
             </div>
           </div>
