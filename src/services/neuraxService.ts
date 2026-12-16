@@ -1,4 +1,5 @@
 import rawData from '../data/neuraxData.json';
+import { FORECAST, forecastRatio, Horizon, HORIZONS, slowdownAlert } from './forecastModel';
 import pretrainedArtifacts from '../data/pretrainedModelArtifacts.json';
 import type {
   RoadSegment,
@@ -176,7 +177,7 @@ export const ACTIVE_ALERT_CASES: ActiveAlertCase[] = [
       inter_agency: 'Hyderabad Traffic Police (North Zone) + GHMC Disaster Response',
       causal_reasoning: 'Capacity choked from 3,200 vph to 1,100 vph due to 2 blocked lanes. Diverting 42% of inbound flow to Outer Ring Road prevents backward shockwave propagation (w = -18.4 km/h) from reaching Junction N119.',
       tactical_steps: [
-        'Phase 1: Broadcast mandatory diversion advisories to VMS #12 & #14; transmit incident geofence to Google Maps & Apple Maps navigation feeds.',
+        'Phase 1: Broadcast mandatory diversion advisories to VMS #12 & #14; share the closure area with navigation apps.',
         'Phase 2: Restrict upstream green split at Junction N119 by 24 seconds to throttle queue influx and protect cross-radial flows.',
         'Phase 3: Dispatch heavy crane with blue flashing corridor clearance via emergency preemption lane.'
       ],
@@ -411,7 +412,7 @@ export const TRAFFIC_REGIMES: TrafficRegimeInfo[] = [
     label: 'Late Night Snapshot',
     time: '11:55 PM',
     badge: 'Night Historical',
-    description: 'Raw telemetry snapshot from the pre-trained pipeline taken at 11:55 PM (empty streets).'
+    description: 'Sample snapshot from the demo dataset at 11:55 PM (quiet streets).'
   }
 ];
 
@@ -1022,60 +1023,44 @@ class NeuraXEngine {
     return this.segmentMap.get(segmentId.toUpperCase());
   }
 
-  // Multi-horizon predictive forecasting
+  // Clock the selected demo time stands for (weekday; the late-night snapshot is Monday 19 Jan 2026 23:55).
+  private regimeClock(): { dayOfWeek: number; minuteOfDay: number } {
+    const at: Record<TrafficRegime, number> = { PEAK_AM: 9 * 60, MIDDAY: 14 * 60, PEAK_PM: 18 * 60 + 30, LATE_NIGHT: 23 * 60 + 55 };
+    return { dayOfWeek: 1, minuteOfDay: at[this.currentRegime] };
+  }
+
+  // Multi-horizon forecast from the speed forecaster fitted on real NYC road speeds (src/services/forecastModel.ts).
   public getSegmentForecast(segmentId: string): ForecastResult {
     const seg = this.segmentMap.get(segmentId.toUpperCase()) || this.segments[0];
     const currentSpeed = seg.speed_kmh;
     const currentFlow = seg.flow_vph;
     const currentCong = seg.congestion_index;
-    const ffSpeed = seg.free_flow_speed_kmh;
+    const ffSpeed = Math.max(seg.free_flow_speed_kmh, 1);
+    const clock = this.regimeClock();
+    const ratioNow = currentSpeed / ffSpeed;
+    const r1 = (v: number) => Math.round(v * 10) / 10;
 
-    // Simulate multi-step autoregressive model predictions based on current congestion trend
-    const isCritical = seg.ai_risk_level === 'CRITICAL';
-    const isElevated = seg.ai_risk_level === 'ELEVATED';
-
-    const calcHorizon = (stepMin: 15 | 30 | 45 | 60, label: string) => {
-      let decayFactor = 1.0;
-      let flowDrift = 1.0;
-
-      if (isCritical) {
-        // Critical bottle worsens then begins clearing
-        if (stepMin === 15) decayFactor = 0.90;
-        else if (stepMin === 30) decayFactor = 0.84;
-        else if (stepMin === 45) decayFactor = 0.88;
-        else decayFactor = 0.95;
-        flowDrift = stepMin <= 30 ? 1.08 : 0.94;
-      } else if (isElevated) {
-        if (stepMin === 15) decayFactor = 0.94;
-        else if (stepMin === 30) decayFactor = 0.91;
-        else if (stepMin === 45) decayFactor = 0.93;
-        else decayFactor = 0.97;
-        flowDrift = stepMin <= 30 ? 1.04 : 0.98;
-      } else {
-        // Optimal stays stable
-        decayFactor = 1.0 + Math.sin(stepMin) * 0.02;
-        flowDrift = 1.0 + Math.cos(stepMin) * 0.03;
-      }
-
-      const predSpeed = Math.min(ffSpeed, Math.max(8.0, Math.round(currentSpeed * decayFactor * 10) / 10));
-      const predFlow = Math.round(currentFlow * flowDrift);
-      const ratio = predSpeed / Math.max(ffSpeed, 1);
-      const predCong = Math.round(Math.max(0.02, 1.0 - ratio) * 100) / 100;
-      const uncertainty = (stepMin / 60) * 3.5;
-
+    const calcHorizon = (stepMin: Horizon, label: string) => {
+      const f = forecastRatio({ ratio: ratioNow, ...clock }, stepMin);
+      const predSpeed = r1(f.ratio * ffSpeed);
+      // No flow data was available to learn from: flow is assumed to follow speed at the same density.
+      const predFlow = Math.round(currentFlow * (predSpeed / Math.max(currentSpeed, 1)));
+      const predCong = Math.round(Math.max(0.02, 1.0 - Math.min(f.ratio, 1)) * 100) / 100;
+      const diff = predSpeed - currentSpeed;
       return {
         horizon_min: stepMin,
         label,
         predicted_speed_kmh: predSpeed,
         predicted_flow_vph: predFlow,
         predicted_congestion_index: predCong,
-        speed_lower_kmh: Math.max(5.0, Math.round((predSpeed - uncertainty) * 10) / 10),
-        speed_upper_kmh: Math.min(ffSpeed * 1.05, Math.round((predSpeed + uncertainty) * 10) / 10),
-        confidence_pct: Math.round((96 - (stepMin / 60) * 12) * 10) / 10,
-        trend: predSpeed < currentSpeed ? ('deteriorating' as const) : predSpeed > currentSpeed ? ('improving' as const) : ('stable' as const)
+        speed_lower_kmh: r1(f.lower * ffSpeed),
+        speed_upper_kmh: r1(f.upper * ffSpeed),
+        confidence_pct: Math.round(f.coverage * 1000) / 10,
+        trend: diff < -0.5 ? ('deteriorating' as const) : diff > 0.5 ? ('improving' as const) : ('stable' as const)
       };
     };
 
+    const h15 = FORECAST.horizons['15'];
     return {
       segment_id: seg.segment_id,
       road_class: seg.road_class,
@@ -1096,11 +1081,11 @@ class NeuraXEngine {
         calcHorizon(60, 'T + 60 min')
       ],
       model_info: {
-        architecture: 'HistGradientBoostingRegressor (19 Features) + Balanced Random Forest',
-        speed_mae: 1.37,
-        flow_mae: 18.2,
-        congestion_mae: 0.033,
-        feature_count: 19
+        architecture: 'Current speed adjusted by the typical daily pattern',
+        speed_mae: h15.test_mae_kmh,
+        flow_mae: Number.NaN, // not measured: the training data has speeds only
+        congestion_mae: h15.test_mae_ratio,
+        feature_count: 3
       }
     };
   }
@@ -1723,7 +1708,38 @@ class NeuraXEngine {
 
   // Pre-Trained Benchmark Registry Accessors
   public getPretrainedBenchmarks(): PretrainedBenchmarkData {
-    return pretrainedArtifacts.benchmarks as PretrainedBenchmarkData;
+    // Measured numbers from ml/train.py (see MODEL_CARD_FORECAST.md). Same shape as before.
+    const d = FORECAST.data;
+    const al = FORECAST.alert;
+    return {
+      training_records: d.split_rows.train,
+      validation_records: d.split_rows.val,
+      training_days: 212,
+      time_step_sec: d.step_min * 60,
+      road_segments: d.links,
+      junction_nodes: this.nodes.length,
+      signal_controllers: this.signalsMap.size,
+      forecasting: {
+        model_name: 'Current speed + typical daily pattern',
+        horizons: HORIZONS.map((h) => {
+          const m = FORECAST.horizons[String(h)];
+          return { horizon_min: h, val_mae: m.val_mae_kmh, val_rmse: m.val_rmse_kmh, train_mae: m.train_mae_kmh };
+        }),
+        congestion_index_mae: FORECAST.horizons['15'].test_mae_ratio,
+        features_count: 3
+      },
+      incident_detection: {
+        model_name: 'Slowdown alert (logistic, 5 inputs)',
+        binary_cv_f1: al.app_test.f1,
+        binary_cv_f1_std: 0,
+        precision: al.app_test.precision,
+        recall: al.app_test.recall,
+        accuracy: al.app_test.accuracy,
+        multiclass_f1: Number.NaN, // not measured: no real data with incident types
+        feature_importance: al.importance
+      },
+      spillback_wave: (pretrainedArtifacts as any).spillback_wave
+    };
   }
 
   public getRankedInfrastructureProjects(): RankedInfrastructureProject[] {
@@ -1734,7 +1750,7 @@ class NeuraXEngine {
     return pretrainedArtifacts.scenario_evaluations as PretrainedScenarioEvaluation[];
   }
 
-  // Live Pre-Trained Model Inference Tester
+  // Try-it panel: the same forecaster and slowdown alert the rest of the app uses.
   public runPretrainedInference(features: {
     current_speed_kmh: number;
     flow_vph: number;
@@ -1745,56 +1761,32 @@ class NeuraXEngine {
     hour_of_day: number;
     rain_intensity: number;
   }) {
-    const speedRatio = Math.max(0.01, features.current_speed_kmh / Math.max(features.free_flow_speed_kmh, 1));
-    const flowRatio = features.flow_vph / Math.max(features.capacity_vph, 100);
-    const rainPenalty = 1.0 - Math.min(features.rain_intensity, 1.0) * 0.15;
-
-    // HistGradientBoosting multi-step projection with empirical weights
-    const pred15Speed = Math.max(
-      4.0,
-      Math.round((features.current_speed_kmh * (speedRatio < 0.5 ? 0.91 : 0.98) * rainPenalty) * 10) / 10
-    );
-    const pred30Speed = Math.max(
-      3.5,
-      Math.round((features.current_speed_kmh * (speedRatio < 0.5 ? 0.84 : 0.96) * rainPenalty) * 10) / 10
-    );
-    const pred60Speed = Math.max(
-      3.0,
-      Math.round((features.current_speed_kmh * (speedRatio < 0.5 ? 0.89 : 0.99) * rainPenalty) * 10) / 10
-    );
-
-    const congIndex = Math.max(
-      0,
-      Math.min(1.0, Math.round((1.0 - (pred30Speed / Math.max(features.free_flow_speed_kmh, 1))) * 1000) / 1000)
-    );
-
-    // Balanced Random Forest Incident Detection (100 Trees distilled weights)
-    // Feature Importances: CI (37.55%), Speed Ratio (29.93%), Delay (22.29%), Hour (3.51%), Occupancy (2.84%), Flow/Cap (2.12%)
-    const delayEstimateMin = Math.max(0, (1.0 / Math.max(speedRatio, 0.1) - 1.0) * 1.8);
-    const incidentScore =
-      congIndex * 0.3755 +
-      (1.0 - Math.min(speedRatio, 1.0)) * 0.2993 +
-      Math.min(delayEstimateMin / 5.0, 1.0) * 0.2229 +
-      (features.occupancy_pct / 100.0) * 0.0284 +
-      Math.min(flowRatio, 1.0) * 0.0212 +
-      (features.rain_intensity > 0.5 ? 0.05 : 0.0);
-
-    const isIncident = incidentScore > 0.48;
+    const ff = Math.max(features.free_flow_speed_kmh, 1);
+    const ratio = Math.max(0.01, features.current_speed_kmh / ff);
+    const clock = { dayOfWeek: 1, minuteOfDay: features.hour_of_day * 60 };
+    const rainMm = Math.min(Math.max(features.rain_intensity, 0), 1) * 10; // slider 0..1 = 0..10 mm in the hour
+    const at = (h: Horizon) => Math.round(forecastRatio({ ratio, ...clock, rainMm }, h).ratio * ff * 10) / 10;
+    const pred15Speed = at(15);
+    const pred30Speed = at(30);
+    const pred60Speed = at(60);
+    // Flow, capacity, queue and occupancy are shown for context only: the training data has no such readings.
+    const congIndex = Math.max(0, Math.min(1, Math.round((1 - pred30Speed / ff) * 1000) / 1000));
+    const al = slowdownAlert({ ratio, ...clock });
 
     return {
       predicted_15m_speed_kmh: pred15Speed,
       predicted_30m_speed_kmh: pred30Speed,
       predicted_60m_speed_kmh: pred60Speed,
       predicted_congestion_index: congIndex,
-      incident_probability_pct: Math.min(99.4, Math.round(incidentScore * 1000) / 10),
-      is_incident_predicted: isIncident,
+      incident_probability_pct: Math.round(al.probability * 1000) / 10,
+      is_incident_predicted: al.alert,
       predicted_state:
         congIndex < 0.2 ? 'FREE_FLOW' : congIndex < 0.45 ? 'MODERATE' : congIndex < 0.7 ? 'HEAVY' : 'GRIDLOCK',
-      recommended_action: isIncident
-        ? 'Deploy upstream metering, initiate K-path corridor diversion, and activate priority green-splits'
+      recommended_action: al.alert
+        ? 'Slow traffic is likely in 30 minutes: check cameras or patrol reports, and prepare a detour'
         : congIndex > 0.4
-        ? 'Extend arterial green split by +8s and issue advisory on upstream VMS'
-        : 'Nominal corridor throughput; maintain standard cyclic signal coordination'
+        ? 'Slow traffic expected: consider a longer green on the main approach and a heads-up on signboards'
+        : 'No slow traffic expected in the next 30 minutes: no action needed'
     };
   }
 }
