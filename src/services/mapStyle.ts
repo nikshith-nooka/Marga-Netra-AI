@@ -46,6 +46,7 @@ function colorFor(id: string): Record<string, string> | null {
   if (id.startsWith('highway_major') || id === 'highway_minor') return { 'line-color': NIGHT.road };
   if (id === 'highway_name_motorway') return { 'text-color': NIGHT.highwayLabel, 'text-halo-color': NIGHT.land };
   if (id === 'highway_name_other') return { 'text-color': NIGHT.label, 'text-halo-color': NIGHT.land };
+  if (/^aeroway-(runway|taxiway)/.test(id)) return { 'line-color': NIGHT.transit };
   if (id.startsWith('railway')) return { 'line-color': NIGHT.transit };
   if (id === 'place_city' || id === 'place_city_large' || id === 'place_town')
     return { 'text-color': NIGHT.labelStrong, 'text-halo-color': NIGHT.land };
