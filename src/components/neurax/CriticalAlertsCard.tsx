@@ -44,7 +44,7 @@ export const CriticalAlertsCard: React.FC<CriticalAlertsCardProps> = ({
                 {criticalSegments.length} Active
               </span>
             </h3>
-            <p className="text-xs text-slate-500">Real-time kinematic wave queue detection</p>
+            <p className="text-xs text-slate-500">Queue estimates from the traffic-wave formula</p>
           </div>
         </div>
       </div>
@@ -101,7 +101,7 @@ export const CriticalAlertsCard: React.FC<CriticalAlertsCardProps> = ({
                 <button
                   id={`btn-briefing-${seg.segment_id}`}
                   onClick={() => onSelectSegment(seg.segment_id)}
-                  title="Load into AI Situational Briefing"
+                  title="Open in the dispatch briefing"
                   className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-violet-50 hover:border-violet-300 text-slate-700 hover:text-violet-700 text-xs font-semibold flex items-center gap-1 transition-colors"
                 >
                   <Radio className="w-3.5 h-3.5 text-violet-600" />
@@ -144,7 +144,7 @@ export const CriticalAlertsCard: React.FC<CriticalAlertsCardProps> = ({
       </div>
 
       <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-        <span>Automatic telemetry polling every 5s</span>
+        <span>Demo network data</span>
         <button
           onClick={() => onSelectSegment('R0435')}
           className="text-blue-600 font-semibold hover:underline flex items-center gap-1"
