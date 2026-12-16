@@ -158,7 +158,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
             <div>
               <div className="text-sm font-extrabold tracking-tight flex items-center gap-2">
                 <span>Neura-X Traffic Intelligence</span>
-                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span className="hidden sm:inline text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                   v2.4 Active
                 </span>
               </div>
