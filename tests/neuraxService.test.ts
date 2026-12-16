@@ -42,4 +42,9 @@ describe('Neura-X engine', () => {
     }
     neuraxEngine.setRegime('PEAK_AM');
   });
+
+  it('a green wave to an unknown junction is an error, not a made-up route', () => {
+    expect(neuraxEngine.dispatchGreenWave('N001', 'N085').corridor_segments.length).toBeGreaterThan(0);
+    expect(() => neuraxEngine.dispatchGreenWave('N999', 'N085')).toThrow(/No route/);
+  });
 });
