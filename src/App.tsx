@@ -493,7 +493,7 @@ export default function App() {
               </div>
               <h3 className="text-lg font-black text-slate-900">MargaNetra Access</h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Sign in to manage road surveillance and verify incidents
+                Demo sign-in: any details work and nothing is sent. Please don't use a real password.
               </p>
             </div>
 
