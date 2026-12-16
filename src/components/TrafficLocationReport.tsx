@@ -116,11 +116,10 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
           )}
         </div>
 
-        {/* Plus Code & Timezone */}
-        {(geo?.plusCode || geo?.timeZone) && (
+        {/* Timezone */}
+        {geo?.timeZone && (
           <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 font-mono">
-            {geo.plusCode && <span>PlusCode: {geo.plusCode}</span>}
-            {geo.timeZone && <span>TZ: {geo.timeZone}</span>}
+            <span>TZ: {geo.timeZone}</span>
           </div>
         )}
       </div>
@@ -292,6 +291,12 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
           </div>
         </div>
       )}
+      {/* Credits the data licences ask for */}
+      <p className="text-[10px] text-slate-500">
+        Roads and place names: ©{' '}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap contributors</a>. Weather:{' '}
+        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">Open-Meteo.com</a> (CC BY 4.0).
+      </p>
     </div>
   );
 };
