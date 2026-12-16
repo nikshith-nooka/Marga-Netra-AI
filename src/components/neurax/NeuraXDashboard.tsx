@@ -145,6 +145,8 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
       <header className="bg-slate-900 text-white border-b border-slate-800 shrink-0 z-40 px-4 py-2.5 flex items-center justify-between shadow-md">
         <div className="flex items-center gap-3">
           <button
+            aria-label="Menu"
+            aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800"
           >
