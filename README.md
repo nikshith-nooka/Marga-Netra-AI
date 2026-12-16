@@ -2,7 +2,7 @@
 
 A city traffic dashboard that runs in your browser. It shows a street map with traffic alerts you can add to, a 3D globe that tells you how busy a place usually is at this hour, and a control-room dashboard for practising on a demo city.
 
-It needs no account with any company, no API key and no server. Built for Neurax Hackathon 3.0, AI in Smart Cities.
+It is for learning and for trying out traffic planning ideas. It needs no account with any company, no API key and no server of its own. Built for Neurax Hackathon 3.0, AI in Smart Cities. The live site is https://marganetra.nikshith.cv.
 
 ![Live Radar over New York with the satellite map](docs/screenshots/live-radar-satellite.jpg)
 
@@ -11,12 +11,12 @@ It needs no account with any company, no API key and no server. Built for Neurax
 | Part | What you see |
 |---|---|
 | Street map, satellite map, place names | Real, from OpenStreetMap and Sentinel-2 |
-| Road speed colours on the map | Real sensor readings, **New York City only**, with the time of the last reading. The city's feed can stop: on 16 December 2026 its newest reading was from 11 December |
+| Road speed colours on the map | Real sensor readings, **New York City only**, with the time of the last reading, marked as old after an hour. The city's feed can stop: on 16 December 2026 its newest reading was from 11 December |
 | Weather in a place report | Real, from Open-Meteo |
 | Speed, congestion and delay in a place or city report | **An estimate**: how busy roads usually are at that local hour, learned from New York roads. Every report says it is not a live reading |
 | Your alerts | Real, yours, saved on your device only |
 | The six San Francisco alerts on first open | Samples, each labelled "Sample alert (not live)" |
-| The Neura-X dashboard (436 roads, incidents, savings, weekly figures) | A **demo city**. The header says so on every tab. Deploy, broadcast and green wave buttons are practice runs; nothing is sent |
+| The Neura-X dashboard (436 roads, incidents, savings, weekly figures) | A **demo city**. The header says so on every tab. Its roads, junctions, weekly figures and trips are made up, and so are the savings in time, fuel, carbon and money. Deploy, broadcast and green wave buttons are practice runs; nothing is sent. Police, city and hospital names appear only as examples: none of them is involved |
 | The highway video and the sign-in | Stock footage and a demo. Any sign-in details work, so do not use a real password |
 
 ## Features
@@ -25,7 +25,7 @@ It needs no account with any company, no API key and no server. Built for Neurax
 - **3D Globe**: click a city or any point, or search, to get typical speed, congestion, delay on a 5 km drive, weather, nearby main roads and tips.
 - **Traffic Predictor**: speed 15 to 60 minutes ahead with a likely range, and buttons to say whether it looks right.
 - **How Forecasts Work**: test results next to the simplest possible guess, and sliders to try the forecast.
-- **Planning tools on the demo city**: how a queue spreads, detours, ambulance green wave, road upgrades, road closure tests and a weekly view. These use standard traffic formulas.
+- **Planning tools on the demo city**: how a queue spreads, detours, ambulance green wave, road upgrades, road closure tests and a weekly view. Queue spread and detours use simple formulas with assumed values (for example, a queue grows at 12 km/h). The rest are rules of thumb and example figures.
 - **Spoken briefings** in English, Hindi and Telugu, using your browser's own voices.
 
 | | |
@@ -52,9 +52,13 @@ We also tried to predict **crashes** from speed. It does not work (precision 1.1
 
 Details: [MODEL_CARD_FORECAST.md](MODEL_CARD_FORECAST.md), [MODEL_CARD_ALERT.md](MODEL_CARD_ALERT.md), [DATASET.md](DATASET.md).
 
+## Technology
+
+React 19, TypeScript, Vite 8 and Tailwind CSS 4. MapLibre GL JS draws the map, react-globe.gl and three.js the globe, Recharts the charts. Vitest runs the tests. The forecast was fitted in Python with numpy, pandas and scikit-learn.
+
 ## Architecture
 
-![Architecture of MargaNetra](docs/architecture.svg)
+![Architecture of MargaNetra: Cloudflare serves the files, the app runs in the visitor's browser and asks public services for maps, New York speeds, place names, roads and weather](docs/architecture.svg)
 
 Everything runs in the browser. `src/services` holds the logic:
 
@@ -66,7 +70,25 @@ Everything runs in the browser. `src/services` holds the logic:
 | `neuraxService.ts` | The demo city and its planning formulas |
 | `localStore.ts` | Your alerts and feedback, in the browser's IndexedDB |
 
-`ml/` holds the Python scripts that download the data and fit the forecast. They are not needed to run the app.
+What happens when you click a point on the globe:
+
+![Sequence of a place report: the browser asks for the place name, weather, nearby roads and your own alerts at the same time, then estimates the usual speed for the local hour](docs/place-report.svg)
+
+### Repository structure
+
+```text
+src/            React app: components/, services/ (the logic), data/ (fitted forecast, demo city)
+tests/          Vitest tests for the services
+ml/             Python scripts that download the data and fit the forecast; not needed to run the app
+public/         Videos, posters and globe pictures
+cloudflare/     Prepares and serves the site on Cloudflare
+docs/           Diagrams and screenshots
+```
+
+### Database and API
+
+- **Database:** only IndexedDB in the visitor's browser, with two stores, `reports` and `feedback`. They are created on first use; there are no migrations to run.
+- **API:** none. The app has no back end. It calls the public services listed under [Privacy](#privacy).
 
 ## Setup
 
@@ -75,7 +97,7 @@ You need Node.js 22.12 or newer.
 ```bash
 npm ci
 npm run dev       # http://127.0.0.1:5400
-npm test          # 40 tests
+npm test          # 45 tests
 npm run lint      # type check
 npm run build     # static site in dist/
 npm run preview
@@ -83,12 +105,24 @@ npm run preview
 
 The project uses npm with a committed `package-lock.json`. The older bun lockfile was removed so there is one source of truth. `dist/` can be hosted on any static host.
 
+**Environment variables:** none. **Docker:** none; there is nothing to run but static files.
+
 To refit the forecast (about 150 MB of downloads; Python with numpy, pandas and scikit-learn):
 
 ```bash
 python3 ml/download.py
 python3 ml/train.py
 ```
+
+`train.py` checks the downloads against `ml/data_manifest.json` first. Run again on 17 December 2026 with the saved downloads, it wrote exactly the same `forecastModel.json`. `download.py` was not run again then; a fresh download may differ, because the city can correct old readings.
+
+### Testing
+
+`npm test` checks the forecast, the New York feed, map styles, place search, place reports, saved alerts and the demo city. It uses no network. GitHub Actions (`.github/workflows/ci.yml`) runs the install, type check, tests and build on every push to `main` and `dev`. There are no automatic browser tests.
+
+### Deployment
+
+The live site is a static site on Cloudflare Workers. `npm run deploy` builds and publishes it; pushing to GitHub does not. Details: [cloudflare/README.md](cloudflare/README.md).
 
 ## What needs the internet
 
@@ -110,7 +144,7 @@ Alerts and feedback stay in your browser. There is no tracking. These public ser
 | OpenFreeMap, EOX | The map area on screen |
 | NYC Open Data | A request for the latest speeds |
 | Open-Meteo | The coordinates of the place you open |
-| Nominatim, BigDataCloud | Your search text, or the coordinates you click |
+| Nominatim | Your search text, or the coordinates you click |
 | Overpass | An area around the place you open |
 
 ## Sources and licences
@@ -122,8 +156,7 @@ Alerts and feedback stay in your browser. There is no tracking. These public ser
 | [Sentinel-2 cloudless 2016](https://s2maps.eu) by EOX | Satellite map | CC BY 4.0, contains modified Copernicus Sentinel data 2016 |
 | [NYC DOT Traffic Speeds](https://data.cityofnewyork.us/Transportation/DOT-Traffic-Speeds-NBE/i4gi-tjb9), [NYPD crashes](https://data.cityofnewyork.us/Public-Safety/Motor-Vehicle-Collisions-Crashes/h9gi-nx95) | Live speeds, fitting and testing | NYC Open Data terms |
 | [Open-Meteo](https://open-meteo.com) | Weather | CC BY 4.0; the free API is for non-commercial use |
-| Nominatim, Overpass | Place search, nearby roads | Public OpenStreetMap servers with fair-use limits |
-| BigDataCloud | Naming a clicked point | Free client-side endpoint |
+| Nominatim, Overpass | Place search, nearby roads | ODbL data from public servers with fair-use limits ([Nominatim policy](https://operations.osmfoundation.org/policies/nominatim/): at most one request a second, no heavy use) |
 | NASA Blue Marble and topography, from the [three-globe](https://github.com/vasturiano/three-globe) examples (MIT) | Globe textures | Public domain images |
 | Pexels videos 3078522 and 2103099 | Highway and intro video | Pexels License. The creators' names could not be looked up |
 | Night sky | Globe background | Generated for this project |
@@ -140,6 +173,15 @@ Alerts and feedback stay in your browser. There is no tracking. These public ser
 - The satellite map is a 2016 mosaic at about 10 m per pixel, so it blurs when you zoom in.
 - No camera footage is analysed anywhere in the app.
 - On narrow phones, the 436-road table scrolls sideways.
+- Some small grey labels have less contrast than WCAG AA asks for.
+- The sign-in is a demo and protects nothing.
+- Your alerts are tied to one browser. Clearing its data deletes them; export them first.
+
+## Future work
+
+- Road speeds for more cities, where a free and open feed exists.
+- Daily patterns learned from each region instead of New York only.
+- A hosted place search, if the site gets more visitors than the public servers allow.
 
 MargaNetra is for learning and planning. Do not use it for emergencies or to direct real traffic.
 
