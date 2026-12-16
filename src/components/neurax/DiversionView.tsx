@@ -111,7 +111,7 @@ export const DiversionView: React.FC<DiversionViewProps> = ({
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              Diversion advisories transmitted to 6 Variable Message Signs (VMS) & downstream signal timing offsets synchronized.
+              Practice run: this is what 6 road signs and the next signals would be told. Nothing was sent.
             </span>
           </div>
           <span className="text-[11px] bg-emerald-100 px-2 py-0.5 rounded-md font-bold">
@@ -131,7 +131,7 @@ export const DiversionView: React.FC<DiversionViewProps> = ({
                 </span>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                  {activeAlertCase.adaptive_recommendation.feasibility_score}% Feasibility Score
+                  {activeAlertCase.adaptive_recommendation.feasibility_score}% Feasibility (example)
                 </span>
                 <span className="text-[10px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full font-semibold">
                   ETA: {activeAlertCase.adaptive_recommendation.activation_eta}
@@ -185,7 +185,7 @@ export const DiversionView: React.FC<DiversionViewProps> = ({
             className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs disabled:opacity-50"
           >
             <Send className="w-3.5 h-3.5" />
-            <span>{deployed ? 'Advisories Active' : 'Broadcast Diversions to Signage & GPS'}</span>
+            <span>{deployed ? 'Practice Run Shown' : 'Practice a Diversion Broadcast'}</span>
           </button>
         </div>
 
