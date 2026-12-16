@@ -51,14 +51,14 @@ export const EmergencyView: React.FC = () => {
             <span>Emergency Vehicle Priority & Green Wave Corridor Dispatch</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Real-time Code-3 corridor clearance. Overrides intermediate signalized intersections to force uninterrupted green progression.
+            Practice clearing a route for an ambulance on the demo network. It does not control real signals or contact a hospital.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200 flex items-center gap-1">
             <Radio className="w-3 h-3 animate-ping text-rose-600" />
-            Code-3 Preemption Active
+            Practice Mode
           </span>
         </div>
       </div>
@@ -137,7 +137,7 @@ export const EmergencyView: React.FC = () => {
           >
             <Radio className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             <span>
-              {loading ? 'ENGAGING SIGNAL PREEMPTION...' : 'DISPATCH EMERGENCY GREEN WAVE'}
+              {loading ? 'WORKING OUT THE ROUTE...' : 'PRACTICE GREEN WAVE'}
             </span>
           </button>
         </div>
@@ -151,7 +151,7 @@ export const EmergencyView: React.FC = () => {
                   <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">
-                      Green Wave Preemption Active
+                      Practice Route Ready
                     </h3>
                     <p className="text-xs text-slate-500">
                       Route cleared from {result.origin_node} to {result.destination_node}
@@ -242,7 +242,7 @@ export const EmergencyView: React.FC = () => {
               <HeartPulse className="w-12 h-12 text-slate-300 mb-3" />
               <h4 className="text-sm font-bold text-slate-700">No Emergency Dispatch Active</h4>
               <p className="text-xs text-slate-500 max-w-sm mt-1">
-                Select an incident origin junction and emergency destination hospital on the left, then click Dispatch to compute the priority green wave corridor.
+                Select an incident origin junction and emergency destination hospital on the left, then click the button to see the priority green wave corridor.
               </p>
             </div>
           )}
