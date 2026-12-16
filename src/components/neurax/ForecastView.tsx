@@ -25,6 +25,8 @@ import {
   Tooltip
 } from 'recharts';
 import { neuraxEngine } from '../../services/neuraxService';
+import { FORECAST } from '../../services/forecastModel';
+import { addFeedback } from '../../services/localStore';
 import type { ForecastResult } from '../../types/neurax';
 
 interface ForecastViewProps {
@@ -46,6 +48,17 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
   }, [segmentId]);
 
   const quickCorridors = ['R0435', 'R0376', 'R0067', 'R0188', 'R0137', 'R0001'];
+  const [feedbackFor, setFeedbackFor] = useState<string | null>(null);
+  const sendFeedback = (value: 'right' | 'too_slow' | 'too_fast') => {
+    addFeedback({
+      kind: 'forecast',
+      target: forecastData.segment_id,
+      value,
+      detail: { regime: neuraxEngine.getRegime(), horizons: forecastData.horizons.map((h) => h.predicted_speed_kmh) }
+    })
+      .then(() => setFeedbackFor(forecastData.segment_id))
+      .catch(() => {});
+  };
 
   // Build chart dataset
   const chartData = useMemo(() => {
@@ -77,10 +90,10 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
         <div>
           <h2 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-indigo-600" />
-            <span>Multi-Horizon Traffic Predictor (T+15m to T+60m)</span>
+            <span>Traffic Forecast (next 15 to 60 minutes)</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Spatial-Temporal Graph Neural Network (STGNN) + LightGBM Residual Model forecasting macroscopic flow transitions.
+            Speed forecast learned from real New York City road speeds, applied to the demo city network. The shaded range covers about 8 in 10 outcomes.
           </p>
         </div>
 
@@ -237,7 +250,18 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
                 <span>Calculate Bypass Diversions</span>
               </button>
             </div>
-            <span className="text-slate-400 text-[11px]">Model Confidence: 94.2%</span>
+            <span className="text-slate-400 text-[11px] flex items-center gap-1.5">
+              {feedbackFor === forecastData.segment_id ? (
+                <span className="text-emerald-600 font-semibold">Thanks, saved on this device</span>
+              ) : (
+                <>
+                  <span>Does this look right?</span>
+                  <button onClick={() => sendFeedback('right')} className="px-1.5 py-0.5 rounded border border-slate-200 hover:bg-emerald-50 text-slate-600">Yes</button>
+                  <button onClick={() => sendFeedback('too_fast')} className="px-1.5 py-0.5 rounded border border-slate-200 hover:bg-rose-50 text-slate-600">Too fast</button>
+                  <button onClick={() => sendFeedback('too_slow')} className="px-1.5 py-0.5 rounded border border-slate-200 hover:bg-amber-50 text-slate-600">Too slow</button>
+                </>
+              )}
+            </span>
           </div>
         </div>
 
@@ -246,7 +270,7 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
           {/* Horizon cards */}
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2.5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-              Horizon Telemetry Steps
+              Forecast Steps
             </h3>
             {forecastData.horizons.map((h) => {
               const isDet = h.trend === 'deteriorating';
@@ -275,7 +299,7 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
                       )}
                     </div>
                     <div className="text-[10px] text-slate-400">
-                      Bounds: [{h.speed_lower_kmh} - {h.speed_upper_kmh}]
+                      Likely: {h.speed_lower_kmh} – {h.speed_upper_kmh}
                     </div>
                   </div>
                 </div>
@@ -288,30 +312,30 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold tracking-wider text-indigo-300 uppercase flex items-center gap-1.5">
                 <Award className="w-4 h-4 text-amber-400" />
-                Benchmark Scorecard
+                Test Results
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
-                Verified
+                Real data
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="bg-white/5 p-2.5 rounded-lg border border-white/10">
-                <div className="text-slate-400 text-[10px] uppercase">Speed MAE</div>
+                <div className="text-slate-400 text-[10px] uppercase">15 min Error</div>
                 <div className="text-base font-extrabold text-white mt-0.5">
                   {forecastData.model_info.speed_mae} <span className="text-xs font-normal text-slate-400">km/h</span>
                 </div>
               </div>
               <div className="bg-white/5 p-2.5 rounded-lg border border-white/10">
-                <div className="text-slate-400 text-[10px] uppercase">Congestion MAE</div>
+                <div className="text-slate-400 text-[10px] uppercase">Congestion Error</div>
                 <div className="text-base font-extrabold text-white mt-0.5">
                   {forecastData.model_info.congestion_mae}
                 </div>
               </div>
               <div className="bg-white/5 p-2.5 rounded-lg border border-white/10">
-                <div className="text-slate-400 text-[10px] uppercase">Flow MAE</div>
+                <div className="text-slate-400 text-[10px] uppercase">No-Change Guess</div>
                 <div className="text-base font-extrabold text-white mt-0.5">
-                  {forecastData.model_info.flow_mae} <span className="text-xs font-normal text-slate-400">vph</span>
+                  {FORECAST.horizons['15'].test_mae_kmh_persistence} <span className="text-xs font-normal text-slate-400">km/h</span>
                 </div>
               </div>
               <div className="bg-white/5 p-2.5 rounded-lg border border-white/10">
@@ -323,7 +347,7 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
             </div>
 
             <p className="text-[11px] text-slate-300 leading-tight">
-              {forecastData.model_info.architecture} trained over historical telemetry snapshots.
+              {forecastData.model_info.architecture}. Errors measured on real NYC road speeds from {FORECAST.data.test} that it never saw. Flow is not forecast directly: it follows speed.
             </p>
           </div>
         </div>
