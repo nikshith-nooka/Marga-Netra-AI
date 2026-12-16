@@ -17,6 +17,10 @@ import {
   Play
 } from 'lucide-react';
 import { neuraxEngine } from '../../services/neuraxService';
+import { FORECAST } from '../../services/forecastModel';
+
+const f2 = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : 'not measured');
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 export const TrainedModelView: React.FC = () => {
   const benchmarks = useMemo(() => neuraxEngine.getPretrainedBenchmarks(), []);
@@ -46,6 +50,25 @@ export const TrainedModelView: React.FC = () => {
     });
   }, [currentSpeed, freeFlowSpeed, flowVph, capacityVph, queueVeh, occupancyPct, rainLevel, hourOfDay]);
 
+  // Measured in this browser: average time for one forecast + alert.
+  const latencyMs = useMemo(() => {
+    const n = 2000;
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) {
+      neuraxEngine.runPretrainedInference({
+        current_speed_kmh: 10 + (i % 60), free_flow_speed_kmh: 60, flow_vph: 1800, capacity_vph: 2200,
+        queue_length_veh: 10, occupancy_pct: 50, rain_intensity: 0, hour_of_day: i % 24
+      });
+    }
+    return (performance.now() - t0) / n;
+  }, []);
+  const h15 = FORECAST.horizons['15'];
+  const h30 = FORECAST.horizons['30'];
+  const h60 = FORECAST.horizons['60'];
+  const al = FORECAST.alert;
+  const bestRelief = rankedProjects.reduce((m, p) => (p.delay_reduction_pct > m.delay_reduction_pct ? p : m), rankedProjects[0]);
+  const maxHours = Math.max(...rankedProjects.map((p) => p.daily_veh_hours_saved));
+
   return (
     <div id="trained-model-view" className="space-y-6 pb-12">
       {/* Top Banner: Verification of Pre-Trained Artifacts */}
@@ -54,63 +77,64 @@ export const TrainedModelView: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-2 border border-emerald-500/30">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Pre-Trained Pipeline & Empirical Models Active</span>
+              <span>Tested on real road speeds</span>
             </div>
             <h1 className="text-2xl font-black tracking-tight text-white flex items-center gap-2.5">
               <Cpu className="w-7 h-7 text-indigo-400" />
-              <span>Neura-X Pre-Trained Machine Learning Brain</span>
+              <span>How Neura-X Forecasts Work</span>
             </h1>
             <p className="text-sm text-slate-300 mt-1.5 max-w-3xl leading-relaxed">
-              Trained and verified on <strong>1,883,520 telemetry records</strong> across 15 operational days in Hyderabad.
-              Features distilled out-of-sample prediction models, Random Forest anomaly classification, kinematic wave shockwave physics, and 90 counterfactual infrastructure evaluations.
+              The speed forecast and the slowdown alert learned from <strong>{FORECAST.data.rows.toLocaleString()} real 5-minute speed readings</strong> on {FORECAST.data.links} New York City roads (NYC DOT, Jan to Dec 2026),
+              then were checked on {FORECAST.data.split_rows.test.toLocaleString()} readings from Oct to Dec that they never saw. The road network on the other pages is a demo city, so its numbers are examples.
+              Queue spread, detours and the infrastructure ranking use standard traffic formulas, not learned models.
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2 lg:flex-col lg:items-end">
             <a
-              href="https://github.com/nikki-nooka/Neura-X-AI-Hackathaon"
+              href="https://data.cityofnewyork.us/Transportation/DOT-Traffic-Speeds-NBE/i4gi-tjb9"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors"
             >
-              <span>GitHub Repository</span>
+              <span>Source data (NYC Open Data)</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
-            <span className="text-xs text-slate-400 font-mono">Release: 2026.1 (Done & Dusted)</span>
+            <span className="text-xs text-slate-400 font-mono">Test period: {FORECAST.data.test}</span>
           </div>
         </div>
 
         {/* Highlight Scorecard */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-5 border-t border-slate-800/80">
           <div className="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
-            <div className="text-[11px] text-slate-400 font-medium">Training Records</div>
-            <div className="text-lg font-extrabold text-white mt-0.5">1.88M</div>
-            <div className="text-[10px] text-indigo-300">15-day sensor pipeline</div>
+            <div className="text-[11px] text-slate-400 font-medium">Learning Readings</div>
+            <div className="text-lg font-extrabold text-white mt-0.5">{(FORECAST.data.split_rows.train / 1e6).toFixed(2)}M</div>
+            <div className="text-[10px] text-indigo-300">Jan to Jul 2026</div>
           </div>
           <div className="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
-            <div className="text-[11px] text-slate-400 font-medium">Validation Split</div>
-            <div className="text-lg font-extrabold text-indigo-300 mt-0.5">100,000</div>
-            <div className="text-[10px] text-slate-400">Holdout evaluation</div>
+            <div className="text-[11px] text-slate-400 font-medium">Test Readings</div>
+            <div className="text-lg font-extrabold text-indigo-300 mt-0.5">{FORECAST.data.split_rows.test.toLocaleString()}</div>
+            <div className="text-[10px] text-slate-400">Oct to Dec, unseen</div>
           </div>
           <div className="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
-            <div className="text-[11px] text-slate-400 font-medium">15m Val Speed MAE</div>
-            <div className="text-lg font-extrabold text-emerald-400 mt-0.5">1.37 km/h</div>
-            <div className="text-[10px] text-slate-400">RMSE 2.47 km/h</div>
+            <div className="text-[11px] text-slate-400 font-medium">15 min Typical Error</div>
+            <div className="text-lg font-extrabold text-emerald-400 mt-0.5">{f2(h15.test_mae_kmh)} km/h</div>
+            <div className="text-[10px] text-slate-400">No-change guess: {f2(h15.test_mae_kmh_persistence)} km/h</div>
           </div>
           <div className="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
-            <div className="text-[11px] text-slate-400 font-medium">Incident F1-Score</div>
-            <div className="text-lg font-extrabold text-emerald-400 mt-0.5">0.9815</div>
-            <div className="text-[10px] text-slate-400">5-Fold CV (100 Trees)</div>
+            <div className="text-[11px] text-slate-400 font-medium">Slowdown Alert Score (F1)</div>
+            <div className="text-lg font-extrabold text-amber-400 mt-0.5">{f2(al.app_test.f1)}</div>
+            <div className="text-[10px] text-slate-400">"Slow now" guess: {f2(al.slow_now_rule_test.f1)}</div>
           </div>
           <div className="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
             <div className="text-[11px] text-slate-400 font-medium">Shockwave Velocity</div>
             <div className="text-lg font-extrabold text-amber-400 mt-0.5">12.0 km/h</div>
-            <div className="text-[10px] text-slate-400">LWR Kinematic BFS</div>
+            <div className="text-[10px] text-slate-400">Assumed queue spread speed</div>
           </div>
           <div className="bg-slate-800/60 rounded-xl p-3 border border-slate-700/60">
             <div className="text-[11px] text-slate-400 font-medium">Evaluated Projects</div>
-            <div className="text-lg font-extrabold text-white mt-0.5">90 BPR</div>
-            <div className="text-[10px] text-indigo-300">Ranked by ROI Score</div>
+            <div className="text-lg font-extrabold text-white mt-0.5">90</div>
+            <div className="text-[10px] text-indigo-300">Demo upgrade ideas, ranked</div>
           </div>
         </div>
       </div>
@@ -122,15 +146,15 @@ export const TrainedModelView: React.FC = () => {
             <div className="flex items-center gap-2">
               <Zap className="w-5 h-5 text-amber-500" />
               <h2 className="text-base font-bold text-slate-900">
-                Interactive Pre-Trained Inference Simulator
+                Try the Forecast
               </h2>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Execute live inference through the distilled HistGradientBoosting and Balanced Random Forest models in real-time.
+              Move the sliders to see the speed forecast and slowdown alert for a weekday. It runs in your browser.
             </p>
           </div>
           <span className="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-semibold rounded-lg border border-amber-200 shrink-0">
-            Browser Inference: &lt; 5ms
+            {latencyMs.toFixed(3)} ms per run here
           </span>
         </div>
 
@@ -263,8 +287,8 @@ export const TrainedModelView: React.FC = () => {
             </div>
 
             <div className="flex items-center justify-between pt-2 text-[11px] text-slate-500 border-t border-slate-200">
-              <span>Features fed: Speed Ratio, Flow/Cap, Queue, Occupancy, Weather, Diurnal</span>
-              <span className="font-mono text-indigo-700 font-semibold">19 features total</span>
+              <span>Used: current speed, free-flow speed and hour. The other sliders do not change the result: rain added nothing beyond the current speed, and no real data was available for the rest.</span>
+              <span className="font-mono text-indigo-700 font-semibold">3 inputs</span>
             </div>
           </div>
 
@@ -273,7 +297,7 @@ export const TrainedModelView: React.FC = () => {
             <div className="bg-slate-900 text-white p-4 rounded-xl border border-slate-800 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Pre-Trained Inference Result
+                  Forecast
                 </span>
                 <span
                   className={`px-2 py-0.5 rounded text-[11px] font-bold ${
@@ -297,28 +321,28 @@ export const TrainedModelView: React.FC = () => {
                   <div className="text-base font-black text-indigo-300">
                     {inferenceResult.predicted_15m_speed_kmh} km/h
                   </div>
-                  <div className="text-[9px] text-slate-400">MAE 1.37 km/h</div>
+                  <div className="text-[9px] text-slate-400">± {f2(h15.test_mae_kmh)} km/h typical</div>
                 </div>
                 <div className="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700/60">
                   <div className="text-[10px] text-slate-400">T + 30 min</div>
                   <div className="text-base font-black text-indigo-300">
                     {inferenceResult.predicted_30m_speed_kmh} km/h
                   </div>
-                  <div className="text-[9px] text-slate-400">MAE 1.42 km/h</div>
+                  <div className="text-[9px] text-slate-400">± {f2(h30.test_mae_kmh)} km/h typical</div>
                 </div>
                 <div className="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700/60">
                   <div className="text-[10px] text-slate-400">T + 60 min</div>
                   <div className="text-base font-black text-indigo-300">
                     {inferenceResult.predicted_60m_speed_kmh} km/h
                   </div>
-                  <div className="text-[9px] text-slate-400">MAE 1.45 km/h</div>
+                  <div className="text-[9px] text-slate-400">± {f2(h60.test_mae_kmh)} km/h typical</div>
                 </div>
               </div>
 
               {/* Incident Probability Score */}
               <div className="bg-slate-800/80 p-3 rounded-lg border border-slate-700/60 space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <span className="text-slate-300 font-medium">Random Forest Incident Likelihood:</span>
+                  <span className="text-slate-300 font-medium">Chance of slow traffic in 30 min:</span>
                   <span
                     className={`font-mono font-bold ${
                       inferenceResult.is_incident_predicted ? 'text-rose-400' : 'text-emerald-400'
@@ -337,13 +361,13 @@ export const TrainedModelView: React.FC = () => {
                 </div>
                 <div className="text-[11px] text-slate-400 flex items-center justify-between pt-0.5">
                   <span>Congestion Index: <strong>{inferenceResult.predicted_congestion_index}</strong></span>
-                  <span>Threshold: 48.0%</span>
+                  <span>Alert at: {(al.threshold * 100).toFixed(1)}%</span>
                 </div>
               </div>
 
               {/* Action output */}
               <div className="p-2.5 rounded-lg bg-indigo-950/60 border border-indigo-800/60 text-xs text-indigo-200 leading-relaxed">
-                <strong className="text-white block mb-0.5">Recommended Automated Action:</strong>
+                <strong className="text-white block mb-0.5">Suggested next step:</strong>
                 {inferenceResult.recommended_action}
               </div>
             </div>
@@ -360,30 +384,30 @@ export const TrainedModelView: React.FC = () => {
               <TrendingUp className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-bold text-slate-900">HistGradientBoosting</h3>
-              <span className="text-[10px] text-slate-500">Forecasting Regressor</span>
+              <h3 className="text-xs font-bold text-slate-900">Speed Forecast</h3>
+              <span className="text-[10px] text-slate-500">Current speed + usual daily pattern</span>
             </div>
           </div>
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">Input Features:</span>
-              <span className="font-semibold text-slate-800">19 physics features</span>
+              <span className="text-slate-500">Inputs:</span>
+              <span className="font-semibold text-slate-800">Speed and time of day</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">15m Holdout MAE:</span>
-              <span className="font-mono font-bold text-emerald-600">1.37 km/h</span>
+              <span className="text-slate-500">15 min test error:</span>
+              <span className="font-mono font-bold text-emerald-600">{f2(h15.test_mae_kmh)} km/h</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">30m Holdout MAE:</span>
-              <span className="font-mono font-bold text-emerald-600">1.42 km/h</span>
+              <span className="text-slate-500">60 min test error:</span>
+              <span className="font-mono font-bold text-emerald-600">{f2(h60.test_mae_kmh)} km/h</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">Congestion Index MAE:</span>
-              <span className="font-mono font-bold text-slate-800">0.033</span>
+              <span className="text-slate-500">80% range holds:</span>
+              <span className="font-mono font-bold text-slate-800">{pct(h15.test_interval_coverage)} of the time</span>
             </div>
             <div className="flex justify-between py-1">
-              <span className="text-slate-500">Inference Latency:</span>
-              <span className="font-mono font-semibold text-indigo-600">&lt; 4.2 ms</span>
+              <span className="text-slate-500">Time per run:</span>
+              <span className="font-mono font-semibold text-indigo-600">{latencyMs.toFixed(3)} ms</span>
             </div>
           </div>
         </div>
@@ -395,30 +419,30 @@ export const TrainedModelView: React.FC = () => {
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-bold text-slate-900">Balanced Random Forest</h3>
-              <span className="text-[10px] text-slate-500">Incident Classifier</span>
+              <h3 className="text-xs font-bold text-slate-900">Slowdown Alert</h3>
+              <span className="text-[10px] text-slate-500">Logistic formula, 5 inputs</span>
             </div>
           </div>
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">Ensemble Size:</span>
-              <span className="font-semibold text-slate-800">100 Decision Trees</span>
+              <span className="text-slate-500">Checked against:</span>
+              <span className="font-semibold text-slate-800">Real speeds 30 min later</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">Binary 5-Fold F1:</span>
-              <span className="font-mono font-bold text-emerald-600">0.9815 (±0.0057)</span>
+              <span className="text-slate-500">Test F1:</span>
+              <span className="font-mono font-bold text-amber-600">{f2(al.app_test.f1)} (old rule {f2(al.original_rule_test.f1)})</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
               <span className="text-slate-500">Precision / Recall:</span>
-              <span className="font-mono font-bold text-slate-800">1.00 / 0.95</span>
+              <span className="font-mono font-bold text-slate-800">{f2(al.app_test.precision)} / {f2(al.app_test.recall)}</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">Multi-Class F1:</span>
-              <span className="font-mono font-bold text-slate-800">0.8055</span>
+              <span className="text-slate-500">Slow in the test:</span>
+              <span className="font-mono font-bold text-slate-800">{pct(al.test.base_rate)} of readings</span>
             </div>
             <div className="flex justify-between py-1">
-              <span className="text-slate-500">Overall Accuracy:</span>
-              <span className="font-mono font-semibold text-emerald-600">99.0%</span>
+              <span className="text-slate-500">F1, roads still clear now:</span>
+              <span className="font-mono font-semibold text-slate-700">{f2(al.app_onset_test.f1)}</span>
             </div>
           </div>
         </div>
@@ -430,13 +454,13 @@ export const TrainedModelView: React.FC = () => {
               <Layers className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-bold text-slate-900">LWR Kinematic Wave</h3>
-              <span className="text-[10px] text-slate-500">Spillback Graph-BFS</span>
+              <h3 className="text-xs font-bold text-slate-900">Queue Spread</h3>
+              <span className="text-[10px] text-slate-500">Traffic-wave formula (not learned)</span>
             </div>
           </div>
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">Wave Speed (w):</span>
+              <span className="text-slate-500">Assumed wave speed:</span>
               <span className="font-mono font-bold text-amber-600">12.0 km/h</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
@@ -452,8 +476,8 @@ export const TrainedModelView: React.FC = () => {
               <span className="font-mono font-bold text-slate-800">24 – 32 min</span>
             </div>
             <div className="flex justify-between py-1">
-              <span className="text-slate-500">Graph Adjacency:</span>
-              <span className="font-mono font-semibold text-indigo-600">120 Nodes, 436 Links</span>
+              <span className="text-slate-500">Demo network:</span>
+              <span className="font-mono font-semibold text-indigo-600">120 junctions, 436 roads</span>
             </div>
           </div>
         </div>
@@ -465,8 +489,8 @@ export const TrainedModelView: React.FC = () => {
               <Building2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-bold text-slate-900">BPR Counterfactual</h3>
-              <span className="text-[10px] text-slate-500">Infrastructure Planner</span>
+              <h3 className="text-xs font-bold text-slate-900">Upgrade Planner</h3>
+              <span className="text-[10px] text-slate-500">Standard delay formula (BPR)</span>
             </div>
           </div>
           <div className="space-y-1.5 text-xs">
@@ -475,20 +499,20 @@ export const TrainedModelView: React.FC = () => {
               <span className="font-mono font-semibold text-slate-800">α=0.15, β=4.0</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">Candidates Evaluated:</span>
-              <span className="font-mono font-bold text-slate-800">90 Projects</span>
+              <span className="text-slate-500">Ideas compared:</span>
+              <span className="font-mono font-bold text-slate-800">{rankedProjects.length} (demo)</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">Max Delay Relief:</span>
-              <span className="font-mono font-bold text-emerald-600">93.4% (PLAN0194)</span>
+              <span className="text-slate-500">Biggest delay cut:</span>
+              <span className="font-mono font-bold text-emerald-600">{bestRelief.delay_reduction_pct}% ({bestRelief.candidate_id})</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">Top Daily Veh-Hrs:</span>
-              <span className="font-mono font-bold text-emerald-600">8,552 hrs/day</span>
+              <span className="text-slate-500">Most hours saved:</span>
+              <span className="font-mono font-bold text-emerald-600">{maxHours.toLocaleString()} hrs/day</span>
             </div>
             <div className="flex justify-between py-1">
-              <span className="text-slate-500">Scenarios Run:</span>
-              <span className="font-mono font-semibold text-indigo-600">30 Benchmarks</span>
+              <span className="text-slate-500">Sample scenarios:</span>
+              <span className="font-mono font-semibold text-indigo-600">{scenarioEvaluations.length}</span>
             </div>
           </div>
         </div>
@@ -501,10 +525,10 @@ export const TrainedModelView: React.FC = () => {
           <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                Random Forest Feature Importance Weights
+                What the Slowdown Alert Looks At
               </h3>
               <p className="text-xs text-slate-500">
-                Determined through out-of-bag Gini impurity reduction over 1.88M samples.
+                Share of the alert's weight per input (size of each standardised weight), from the real-data fit.
               </p>
             </div>
             <BarChart3 className="w-5 h-5 text-indigo-600" />
@@ -520,7 +544,7 @@ export const TrainedModelView: React.FC = () => {
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full"
-                    style={{ width: `${Math.min(100, f.importance_pct * 2.5)}%` }}
+                    style={{ width: `${f.importance_pct}%` }}
                   />
                 </div>
               </div>
@@ -533,10 +557,10 @@ export const TrainedModelView: React.FC = () => {
           <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                Multi-Horizon Forecasting Benchmark Matrix
+                Forecast Error by Time Ahead
               </h3>
               <p className="text-xs text-slate-500">
-                Performance across 100,000 holdout observations from the Python pipeline.
+                Average error in km/h. Settings were picked on Aug–Sep; the test column is Oct–Dec.
               </p>
             </div>
             <Activity className="w-5 h-5 text-indigo-600" />
@@ -547,10 +571,10 @@ export const TrainedModelView: React.FC = () => {
               <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
                   <th className="py-2.5 px-3">Horizon</th>
-                  <th className="py-2.5 px-3">Val Speed MAE</th>
-                  <th className="py-2.5 px-3">Val Speed RMSE</th>
-                  <th className="py-2.5 px-3">Train MAE</th>
-                  <th className="py-2.5 px-3">Generalization</th>
+                  <th className="py-2.5 px-3">Check Error (Aug–Sep)</th>
+                  <th className="py-2.5 px-3">Check RMSE</th>
+                  <th className="py-2.5 px-3">Learning Error</th>
+                  <th className="py-2.5 px-3">Test Error (Oct–Dec)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -570,7 +594,7 @@ export const TrainedModelView: React.FC = () => {
                     </td>
                     <td className="py-2.5 px-3">
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        Zero Overfitting
+                        {f2(FORECAST.horizons[String(h.horizon_min)].test_mae_kmh)} km/h (no-change {f2(FORECAST.horizons[String(h.horizon_min)].test_mae_kmh_persistence)})
                       </span>
                     </td>
                   </tr>
@@ -580,9 +604,10 @@ export const TrainedModelView: React.FC = () => {
           </div>
 
           <div className="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
-            <div className="font-semibold text-slate-800">Methodology Note:</div>
+            <div className="font-semibold text-slate-800">How to read this:</div>
             <p>
-              The models use <strong>monotonic speed-ratio constraints</strong> to ensure that increases in flow or queue accumulation never cause an unphysical increase in predicted corridor speeds.
+              "No-change" is the simplest guess: the speed stays as it is now. The forecast only helps where its error is lower than that.
+              It learned from New York highways, so on other roads it is a rough guide.
             </p>
           </div>
         </div>
@@ -593,14 +618,14 @@ export const TrainedModelView: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
           <div>
             <h3 className="text-sm font-bold text-slate-900">
-              Top Ranked Infrastructure Interventions (Direct from Pre-Trained Pipeline)
+              Top Ranked Road Upgrade Ideas (Demo Network)
             </h3>
             <p className="text-xs text-slate-500">
-              Pre-calculated counterfactual BPR delay reductions across 90 planning candidates.
+              Delay cuts worked out with the standard BPR delay formula for 90 sample upgrade ideas.
             </p>
           </div>
           <span className="text-xs text-indigo-700 font-semibold bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200">
-            90 Candidates in Registry
+            {rankedProjects.length} ideas
           </span>
         </div>
 
