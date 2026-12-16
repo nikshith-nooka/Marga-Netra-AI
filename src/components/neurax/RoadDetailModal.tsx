@@ -184,7 +184,7 @@ export const RoadDetailModal: React.FC<RoadDetailModalProps> = ({
         <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-950/60 to-indigo-950/60 border border-blue-800/50 space-y-1.5 text-xs">
           <div className="font-bold text-cyan-300 flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-cyan-400" />
-            <span>Neura-X Autonomous Policy Recommendation:</span>
+            <span>Neura-X Suggested Action:</span>
           </div>
           <p className="text-slate-200 font-semibold leading-relaxed">{segment.ai_action}</p>
           <p className="text-cyan-400/80 text-[11px] font-mono">{segment.ai_trend}</p>
