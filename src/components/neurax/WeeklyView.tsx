@@ -77,7 +77,7 @@ export const WeeklyView: React.FC = () => {
             <span>Weekly Macro Patterns & Weather Sensitivity Profiler</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Analysis of recurrent weekly commuter travel cycles, diurnal peak surges, and rainfall delay multipliers.
+            Example week for the demo city: busy hours, quiet hours and what rain could do. These are sample figures, not measurements.
           </p>
         </div>
 
@@ -161,7 +161,7 @@ export const WeeklyView: React.FC = () => {
               Diurnal Flow & Congestion Curve for {selectedDay}
             </h3>
             <p className="text-xs text-slate-500">
-              Condition: {weatherCondition.replace('_', ' ').toUpperCase()} • Recurrent commuter distribution
+              Condition: {weatherCondition.replace('_', ' ').toUpperCase()} • Sample day
             </p>
           </div>
           <div className="text-xs text-slate-500 flex items-center gap-3">
