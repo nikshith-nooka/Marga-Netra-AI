@@ -318,6 +318,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenMap, onOpenN
           <form onSubmit={handleSearch} className="relative max-w-xl">
             <input
               id="globe-search-input"
+              aria-label="Search for a place"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -327,6 +328,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenMap, onOpenN
             />
             <button
               id="globe-search-submit"
+              aria-label="Search"
               type="submit"
               className="absolute top-1/2 right-2 -translate-y-1/2 p-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow-lg transition-all cursor-pointer"
             >
