@@ -1,4 +1,17 @@
 import { majorCities } from '../data/cities';
+import type { TrafficIncident } from '../types';
+import { conditionFromRatio, FORECAST, localClock, offsetFromLongitude, typicalRatio } from './forecastModel';
+import {
+  DEFAULT_LIMIT_KMH,
+  describeWeather,
+  fetchRoads,
+  fetchWeather,
+  MAJOR_CLASSES,
+  NearbyRoad,
+  RoadsNearby,
+  WeatherNow
+} from './placeData';
+import { listReports, reportsNear } from './localStore';
 
 export interface TrafficIncidentItem {
   id: string;
@@ -91,8 +104,7 @@ export async function geocodeLocation(
   // 3. Fallback geocode using OpenStreetMap Nominatim
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`,
-      { headers: { 'User-Agent': 'MargaNetra-TrafficTwin/2.0' } }
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`
     );
     const data = await res.json();
     if (data && data.length > 0) {
@@ -106,12 +118,8 @@ export async function geocodeLocation(
     console.warn('Geocoding service unavailable, falling back:', err);
   }
 
-  // Default coordinate if not found
-  return {
-    lat: 17.385,
-    lng: 78.4867,
-    foundLocationName: `${query} (Estimated Metro Sector)`
-  };
+  // Not found: say so instead of silently jumping to another city.
+  throw new Error('Place not found. Try a city name or coordinates like 17.38, 78.48.');
 }
 
 // Clean multilingual strings like "كتم - Kutum" or "شمال دارفور  North Darfur"
@@ -143,10 +151,7 @@ export async function reverseGeocodePinpoint(lat: number, lng: number): Promise<
     const timeoutId = setTimeout(() => controller.abort(), 2600);
     const res = await fetch(
       `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=14&addressdetails=1`,
-      {
-        headers: { 'User-Agent': 'MargaNetra-TrafficTwin/2.0 (High-Precision Reverse Geocoding)' },
-        signal: controller.signal
-      }
+      { signal: controller.signal }
     );
     clearTimeout(timeoutId);
     if (res.ok) {
@@ -208,24 +213,24 @@ export async function reverseGeocodePinpoint(lat: number, lng: number): Promise<
   const locality = osmLocality || bdcLocality || osmDistrict || bdcDistrict || '';
   const countyOrDistrict = osmDistrict || bdcDistrict || locality;
   const stateOrProvince = bdcState || osmState || '';
-  const country = bdcCountry || osmCountry || (bdcContinent ? `${bdcContinent} Region` : 'International Sector');
+  const country = bdcCountry || osmCountry || (bdcContinent ? `${bdcContinent}` : 'Open water or unmapped area');
   const countryCode = bdcCountryCode || osmCountryCode || 'GL';
-  const roadOrCorridor = osmRoad || (locality ? `${locality} Arterial Route` : `Trans-Regional Corridor`);
+  const roadOrCorridor = osmRoad || (locality ? `${locality}` : 'No named road nearby');
 
   // Detect terrain type
-  let terrainType = 'Regional Transit Arterial';
+  let terrainType = 'Road';
   const informativeDesc = (bdcData?.localityInfo?.informative || []).map((i: any) => (i.name || '').toLowerCase()).join(' ');
   
   if (Math.abs(lat) < 30 && (informativeDesc.includes('sahara') || informativeDesc.includes('sahel') || informativeDesc.includes('desert'))) {
-    terrainType = 'Semi-Arid / Desert Transit Route';
+    terrainType = 'Desert road';
   } else if (osmRoad && (osmRoad.includes('Highway') || osmRoad.includes('Expressway') || osmRoad.includes('Freeway') || osmRoad.includes('Autobahn'))) {
-    terrainType = 'Interstate Highway Corridor';
+    terrainType = 'Highway';
   } else if (addr.city || addr.suburb || bdcLocality) {
-    terrainType = 'Metropolitan Urban Core';
+    terrainType = 'City area';
   } else if (informativeDesc.includes('mountain') || informativeDesc.includes('alps') || informativeDesc.includes('himalaya')) {
-    terrainType = 'Mountain Pass & High-Altitude Corridor';
-  } else if (informativeDesc.includes('ocean') || informativeDesc.includes('sea') || (!country || country === 'International Sector')) {
-    terrainType = 'Maritime Transit Passage';
+    terrainType = 'Mountain area';
+  } else if (informativeDesc.includes('ocean') || informativeDesc.includes('sea') || (!country || country === 'Open water or unmapped area')) {
+    terrainType = 'Sea or coast';
   }
 
   // Formulate pinpoint title and formatted address
@@ -235,27 +240,159 @@ export async function reverseGeocodePinpoint(lat: number, lng: number): Promise<
   const uniqueHierarchy = Array.from(new Set(hierarchyParts));
   const formattedAddress = uniqueHierarchy.length > 0 
     ? uniqueHierarchy.join(', ')
-    : `Pinpoint Geolocation Sector (${lat.toFixed(4)}°, ${lng.toFixed(4)}°)`;
+    : `${lat.toFixed(4)}°, ${lng.toFixed(4)}°`;
 
   const pinpointTitle = locality 
     ? (stateOrProvince ? `${locality}, ${stateOrProvince}` : `${locality}, ${country}`)
-    : (stateOrProvince ? `${stateOrProvince}, ${country}` : country || `Sector (${lat.toFixed(3)}°, ${lng.toFixed(3)}°)`);
+    : (stateOrProvince ? `${stateOrProvince}, ${country}` : country || `${lat.toFixed(3)}°, ${lng.toFixed(3)}°`);
 
   return {
     pinpointTitle,
     formattedAddress,
-    locality: locality || 'Pinpoint Sector',
-    countyOrDistrict: countyOrDistrict || stateOrProvince || 'Local Sector',
-    stateOrProvince: stateOrProvince || 'Regional District',
-    country: country || 'Global Corridor',
+    locality: locality || '',
+    countyOrDistrict: countyOrDistrict || stateOrProvince || '',
+    stateOrProvince: stateOrProvince || '',
+    country: country || '',
     countryCode,
-    continent: bdcContinent || 'Global',
+    continent: bdcContinent || '',
     roadOrCorridor,
-    timeZone: timeZone || 'UTC',
-    plusCode: bdcPlusCode || `GEO-${lat.toFixed(3)}-${lng.toFixed(3)}`,
+    timeZone: timeZone || '',
+    plusCode: bdcPlusCode,
     terrainType,
     source: osmData ? 'reverse_osm' : bdcData ? 'reverse_bdc' : 'coordinate_pinpoint',
   };
+}
+
+// ---------------------------------------------------------------------------
+// Place and city traffic reports.
+// Every number here is either a real reading (weather, mapped roads, speed limits,
+// cameras on OpenStreetMap, your own reports) or an estimate from typical traffic
+// patterns learned from real NYC road speeds. Nothing is presented as a live reading.
+// ---------------------------------------------------------------------------
+
+const ROAD_TYPE: Record<string, string> = {
+  motorway: 'Highway',
+  trunk: 'Main highway',
+  primary: 'Main road',
+  secondary: 'City road',
+  tertiary: 'Local road',
+  unclassified: 'Minor road',
+  residential: 'Residential street'
+};
+
+const TRIP_KM = 5; // delays are quoted for a 5 km drive
+
+function rainPenalty(weather: WeatherNow | null): number {
+  // Median slow-down in the rain, measured on the training roads (ml/train.py).
+  if (!weather) return 1;
+  if (weather.precipitationMm >= 4) return FORECAST.rain_effect.heavy.factor;
+  if (weather.precipitationMm >= 0.5) return FORECAST.rain_effect.light.factor;
+  return 1;
+}
+
+function toIncidentItem(r: TrafficIncident): TrafficIncidentItem {
+  return {
+    id: r.id,
+    lat: r.lat,
+    lon: r.lng,
+    type: r.title,
+    severity: r.severity === 'critical' ? 'Critical' : r.severity === 'moderate' ? 'Moderate' : 'Minor',
+    locationName: r.locationName,
+    description: `${r.description} (your report)`,
+    clearanceTime: r.estimatedClearance,
+    laneBlocked: r.laneBlocked
+  };
+}
+
+function limitFor(road: NearbyRoad | undefined): { kmh: number; known: boolean } {
+  if (!road) return { kmh: 50, known: false };
+  if (road.maxspeedKmh) return { kmh: road.maxspeedKmh, known: true };
+  return { kmh: DEFAULT_LIMIT_KMH[road.highway] ?? 50, known: false };
+}
+
+function roadLabel(road: NearbyRoad): string {
+  return road.ref && !road.name.includes(road.ref) ? `${road.name} (${road.ref})` : road.name;
+}
+
+export interface LocationInputs {
+  lat: number;
+  lng: number;
+  locationName?: string;
+  geo: PinpointGeoInfo;
+  weather: WeatherNow | null;
+  roads: RoadsNearby | null;
+  reports: TrafficIncident[];
+  now: Date;
+  lookupMs: number;
+}
+
+/** Pure builder (tested): turns looked-up facts into the report the panel shows. */
+export function buildLocationAnalysis(i: LocationInputs): LocationTrafficAnalysis {
+  const offset = i.weather ? i.weather.utcOffsetSeconds : offsetFromLongitude(i.lng);
+  const clock = localClock(i.now, offset);
+  const main = i.roads?.roads[0];
+  const limit = limitFor(main);
+  const ratio = typicalRatio(clock.dayOfWeek, clock.minuteOfDay) * rainPenalty(i.weather);
+  const condition = conditionFromRatio(ratio);
+  const speedKmh = Math.max(3, Math.round(limit.kmh * Math.min(ratio, 1)));
+  const congestionPercentage = Math.round(Math.max(0, 1 - ratio) * 100);
+  const delayMinutes = Math.max(0, Math.round((TRIP_KM / speedKmh - TRIP_KM / limit.kmh) * 60));
+
+  const geo: PinpointGeoInfo = {
+    ...i.geo,
+    roadOrCorridor: main ? roadLabel(main) : i.geo.roadOrCorridor,
+    terrainType: main ? ROAD_TYPE[main.highway] || 'Road' : i.roads ? 'No named road within 400 m' : i.geo.terrainType,
+    timeZone: i.weather?.timeZone || i.geo.timeZone
+  };
+
+  const alt = i.roads?.roads.find((r) => r.name !== main?.name && ['motorway', 'trunk', 'primary', 'secondary'].includes(r.highway));
+  const sources = [i.geo.source !== 'coordinate_pinpoint', !!i.weather, !!i.roads];
+
+  const weatherText = i.weather
+    ? `Weather now: ${describeWeather(i.weather.weatherCode)}${
+        i.weather.precipitationMm > 0 ? `, ${i.weather.precipitationMm} mm rain in the last hour` : ''
+      }${i.weather.visibilityM != null ? `, visibility ${Math.round(i.weather.visibilityM / 1000)} km` : ''}.`
+    : 'Weather is unavailable right now.';
+
+  const where = main ? roadLabel(main) : geo.locality || 'this spot';
+  const summary =
+    `Typical traffic on ${where} for ${clock.label} local time: about ${speedKmh} km/h ` +
+    `(${limit.known ? 'posted limit' : 'usual limit for this road type'} ${limit.kmh} km/h). ` +
+    `This is an estimate from typical daily patterns, not a live reading. ${weatherText}`;
+
+  const recommendations: string[] = [];
+  if (condition === 'gridlock' || condition === 'heavy')
+    recommendations.push(`Expect slow traffic around ${clock.label.split(' ')[1]}; leave earlier or later if you can.`);
+  else recommendations.push('Traffic is usually light to moderate at this time.');
+  if (i.weather && i.weather.precipitationMm > 0) recommendations.push('Roads are wet: keep extra distance and drive slower.');
+  if (i.weather?.visibilityM != null && i.weather.visibilityM < 2000) recommendations.push('Low visibility: use headlights.');
+  if (alt) recommendations.push(`If ${where} is slow, ${roadLabel(alt)} is a nearby alternative.`);
+  if (i.reports.length > 0) recommendations.push(`You reported ${i.reports.length} alert(s) within 5 km.`);
+
+  return {
+    locationName: i.locationName || `${geo.pinpointTitle} (${i.lat.toFixed(4)}°, ${i.lng.toFixed(4)}°)`,
+    condition,
+    speedKmh,
+    speedLimitKmh: limit.kmh,
+    congestionPercentage,
+    delayMinutes,
+    summary,
+    incidents: i.reports.map(toIncidentItem),
+    bypassRoute: alt ? `${roadLabel(alt)} (${(alt.distanceM / 1000).toFixed(1)} km away)` : undefined,
+    cctvCount: i.roads?.cameras ?? 0,
+    opticalSensorHealth: Math.round((sources.filter(Boolean).length / sources.length) * 100),
+    telemetryLatencyMs: Math.round(i.lookupMs),
+    recommendations,
+    pinpointGeo: geo
+  };
+}
+
+async function settle<T>(p: Promise<T>): Promise<T | null> {
+  try {
+    return await p;
+  } catch {
+    return null;
+  }
 }
 
 export async function analyzeLocationTraffic(
@@ -263,145 +400,105 @@ export async function analyzeLocationTraffic(
   lng: number,
   locationName?: string
 ): Promise<LocationTrafficAnalysis> {
-  // 1. Resolve exact pinpoint geolocation
-  const geo = await reverseGeocodePinpoint(lat, lng);
+  const t0 = performance.now();
+  const [geo, weather, roads, reports] = await Promise.all([
+    reverseGeocodePinpoint(lat, lng),
+    settle(fetchWeather(lat, lng)),
+    settle(fetchRoads(lat, lng)),
+    settle(listReports())
+  ]);
+  return buildLocationAnalysis({
+    lat,
+    lng,
+    locationName,
+    geo,
+    weather,
+    roads,
+    reports: reportsNear(reports || [], lat, lng, 5),
+    now: new Date(),
+    lookupMs: performance.now() - t0
+  });
+}
 
-  // 2. Format exact pinpoint display name
-  const primaryName = locationName || `${geo.pinpointTitle} (${lat.toFixed(4)}°, ${lng.toFixed(4)}°)`;
-  
-  // 3. Deterministic telemetry based on exact coordinate hash & time factors
-  const hash = Math.abs(Math.sin(lat * 12.9898 + lng * 78.233) * 43758.5453) % 1;
-  const condition: 'gridlock' | 'heavy' | 'moderate' | 'flowing' = 
-    hash > 0.72 ? 'gridlock' : hash > 0.42 ? 'heavy' : hash > 0.18 ? 'moderate' : 'flowing';
+export interface CityInputs {
+  cityName: string;
+  country: string;
+  lat: number;
+  lng: number;
+  weather: WeatherNow | null;
+  roads: RoadsNearby | null;
+  reports: TrafficIncident[];
+  now: Date;
+}
 
-  const isUrban = geo.terrainType.includes('Urban') || geo.terrainType.includes('Metropolitan');
-  const isHighway = geo.terrainType.includes('Highway') || geo.terrainType.includes('Desert');
-  const speedLimitKmh = isHighway ? 100 : isUrban ? 50 : 70;
+const STATUS: Record<string, string> = { flowing: 'Flowing', moderate: 'Moderate', heavy: 'Heavy', gridlock: 'Gridlock' };
 
-  const speedKmh = condition === 'gridlock'
-    ? Math.round(speedLimitKmh * 0.18)
-    : condition === 'heavy'
-    ? Math.round(speedLimitKmh * 0.38)
-    : condition === 'moderate'
-    ? Math.round(speedLimitKmh * 0.68)
-    : Math.round(speedLimitKmh * 0.94);
+/** Typical status for a city right now (used for globe label colours). */
+export function typicalCityStatus(lng: number, now: Date, utcOffsetSeconds?: number): { ratio: number; status: string } {
+  const c = localClock(now, utcOffsetSeconds ?? offsetFromLongitude(lng));
+  const ratio = typicalRatio(c.dayOfWeek, c.minuteOfDay);
+  return { ratio, status: STATUS[conditionFromRatio(ratio)] };
+}
 
-  const congestionPercentage = condition === 'gridlock' ? 88 : condition === 'heavy' ? 68 : condition === 'moderate' ? 42 : 18;
-  const delayMinutes = condition === 'gridlock' ? 26 : condition === 'heavy' ? 14 : condition === 'moderate' ? 5 : 0;
-  const cctvCount = isUrban ? 18 : isHighway ? 14 : 8;
+/** Pure builder (tested) for the city panel. */
+export function buildCitySnapshot(i: CityInputs): CityTrafficSnapshot {
+  const offset = i.weather ? i.weather.utcOffsetSeconds : offsetFromLongitude(i.lng);
+  const clock = localClock(i.now, offset);
+  const pen = rainPenalty(i.weather);
+  const ratio = typicalRatio(clock.dayOfWeek, clock.minuteOfDay) * pen;
+  const status = STATUS[conditionFromRatio(ratio)];
+  const congestionIndex = Math.round(Math.max(0, 1 - ratio) * 100);
 
-  // 4. Synthesize real pinpoint incidents mapped directly to the clicked locality and adjacent coordinates
-  const localityLabel = geo.locality !== 'Pinpoint Sector' ? geo.locality : geo.countyOrDistrict;
-  const roadLabel = geo.roadOrCorridor || `${localityLabel} Regional Route`;
-
-  const incidents: TrafficIncidentItem[] = [
-    {
-      id: `pinpoint-inc-${Math.floor(lat * 100)}-${Math.floor(lng * 100)}-1`,
-      lat: Number((lat + 0.007).toFixed(5)),
-      lon: Number((lng + 0.006).toFixed(5)),
-      type: condition === 'gridlock' ? 'Multi-Vehicle Collision' : 'Disabled Freight Transport',
-      severity: condition === 'gridlock' ? 'Critical' : 'Major',
-      locationName: `${roadLabel} - Km Marker ${(Math.abs(lat * 3) % 40 + 10).toFixed(1)}`,
-      description: `Obstruction detected near ${localityLabel}. Automated optical CCTV telemetry tracking tow response and local emergency clearance.`,
-      clearanceTime: 'ETA 22 mins',
-      laneBlocked: condition === 'gridlock' ? '2 Inbound Lanes' : 'Right Shoulder & Curb Lane'
-    },
-    {
-      id: `pinpoint-inc-${Math.floor(lat * 100)}-${Math.floor(lng * 100)}-2`,
-      lat: Number((lat - 0.006).toFixed(5)),
-      lon: Number((lng - 0.008).toFixed(5)),
-      type: 'Corridor Maintenance & Resurfacing',
-      severity: 'Moderate',
-      locationName: `${localityLabel} Transit Interlink Sector`,
-      description: `Speed restricted to ${Math.round(speedLimitKmh * 0.5)} km/h due to road resurfacing and lane channeling cones.`,
-      clearanceTime: 'Active until 18:00',
-      laneBlocked: 'Center Left Lane'
-    }
-  ];
-
-  const summary = `Live optical and telemetry analysis indicates ${condition.toUpperCase()} vehicular density on the ${localityLabel} corridor in ${geo.stateOrProvince}, ${geo.country}, with average speeds cruising at ${speedKmh} km/h (speed limit: ${speedLimitKmh} km/h) and an estimated delay of ${delayMinutes} mins.`;
-
-  const bypassRoute = `Alternate ${localityLabel} Outer Bypass Route (saves ~${Math.max(6, delayMinutes)} mins)`;
+  const majors = (i.roads?.roads || []).slice(0, 4);
+  const keyCorridors = majors.map((r) => {
+    const lim = limitFor(r).kmh;
+    const v = Math.max(3, lim * Math.min(ratio, 1));
+    const delay = Math.max(0, Math.round((TRIP_KM / v - TRIP_KM / lim) * 60));
+    const word = conditionFromRatio(ratio);
+    return {
+      name: roadLabel(r),
+      status: word === 'flowing' ? 'Usually clear' : word === 'moderate' ? 'Usually slow moving' : 'Usually heavy',
+      delay: `+${delay} min / 5 km`
+    };
+  });
+  const avgLimit = majors.length ? majors.reduce((s, r) => s + limitFor(r).kmh, 0) / majors.length : 50;
+  const weatherText = i.weather
+    ? ` Weather now: ${describeWeather(i.weather.weatherCode)}${i.weather.temperatureC != null ? `, ${Math.round(i.weather.temperatureC)}°C` : ''}.`
+    : '';
 
   return {
-    locationName: primaryName,
-    condition,
-    speedKmh,
-    speedLimitKmh,
-    congestionPercentage,
-    delayMinutes,
-    summary,
-    incidents,
-    bypassRoute,
-    cctvCount,
-    opticalSensorHealth: 98,
-    telemetryLatencyMs: 32 + Math.round(hash * 14),
-    pinpointGeo: geo,
-    recommendations: [
-      `Deploy real-time dynamic messaging signage (VMS) on ${roadLabel} approaching ${localityLabel}.`,
-      `Reroute commercial freight carriers toward the ${localityLabel} outer arterial bypass.`,
-      `Dispatch rapid patrol motorcycle unit to ${localityLabel} junction choke point.`
-    ]
+    cityName: i.cityName,
+    country: i.country,
+    congestionIndex,
+    trafficStatus: status,
+    avgSpeedKmh: Math.round(avgLimit * Math.min(ratio, 1)),
+    activeAlertsCount: i.reports.length,
+    summary:
+      `Typical traffic in ${i.cityName} for ${clock.label} local time is ${status.toLowerCase()}: main roads usually run at about ` +
+      `${Math.round(Math.min(ratio, 1) * 100)}% of their free-flow speed. This is an estimate from typical daily patterns, not a live reading.` +
+      weatherText,
+    recentIncidents: i.reports.map(toIncidentItem),
+    keyCorridors
   };
 }
 
-export async function getCityTrafficSnapshot(
-  cityName: string,
-  country = ''
-): Promise<CityTrafficSnapshot> {
+export async function getCityTrafficSnapshot(cityName: string, country = ''): Promise<CityTrafficSnapshot> {
   const city = majorCities.find((c) => c.name.toLowerCase() === cityName.toLowerCase());
-  const congestionIndex = city?.congestionIndex ?? 64;
-  const trafficStatus = city?.trafficStatus ?? 'Heavy';
   const lat = city?.lat ?? 17.385;
   const lng = city?.lng ?? 78.4867;
-
-  const recentIncidents: TrafficIncidentItem[] = [
-    {
-      id: `${cityName}-inc-1`,
-      lat: lat + 0.012,
-      lon: lng + 0.008,
-      type: 'Overturned Container Truck',
-      severity: 'Critical',
-      locationName: `Ring Road Arterial Junction`,
-      description: 'All inbound expressway lanes halted. Crane and emergency responders deployed.',
-      clearanceTime: 'ETA 35 mins',
-      laneBlocked: 'All Inbound Lanes'
-    },
-    {
-      id: `${cityName}-inc-2`,
-      lat: lat - 0.015,
-      lon: lng - 0.012,
-      type: 'Traffic Signal Network Desync',
-      severity: 'Major',
-      locationName: `Central Business District Flyover`,
-      description: 'Manual traffic police deployment actively overriding automated light cycle.',
-      clearanceTime: 'ETA 15 mins'
-    },
-    {
-      id: `${cityName}-inc-3`,
-      lat: lat + 0.004,
-      lon: lng - 0.018,
-      type: 'Rapid Incident Patrol Clearance',
-      severity: 'Moderate',
-      locationName: `Airport Expressway Km 12`,
-      description: 'Stalled sedan moved to shoulder, normal flow recovering.'
-    }
-  ];
-
-  return {
+  const [weather, roads, reports] = await Promise.all([
+    settle(fetchWeather(lat, lng)),
+    settle(fetchRoads(lat, lng, 4000, MAJOR_CLASSES)),
+    settle(listReports())
+  ]);
+  return buildCitySnapshot({
     cityName,
     country,
-    congestionIndex,
-    trafficStatus,
-    avgSpeedKmh: trafficStatus === 'Gridlock' ? 16 : trafficStatus === 'Heavy' ? 24 : trafficStatus === 'Moderate' ? 44 : 62,
-    activeAlertsCount: recentIncidents.length,
-    summary: `${cityName} metro corridor is operating under ${trafficStatus.toUpperCase()} traffic volume with an aggregate city-wide congestion index of ${congestionIndex}%. Core expressways are monitored by integrated CCTV and sensor networks.`,
-    recentIncidents,
-    keyCorridors: [
-      { name: 'Outer Ring Expressway', status: 'Moderate Flow', delay: '+4 min' },
-      { name: 'Central Arterial Flyover', status: 'Heavy Congestion', delay: '+18 min' },
-      { name: 'Airport Transit Corridor', status: 'Clear & Flowing', delay: '0 min' },
-      { name: 'Industrial Freight Bypass', status: 'Slow Moving', delay: '+9 min' }
-    ]
-  };
+    lat,
+    lng,
+    weather,
+    roads,
+    reports: reportsNear(reports || [], lat, lng, 25),
+    now: new Date()
+  });
 }
