@@ -67,7 +67,6 @@ export const TrainedModelView: React.FC = () => {
   const h60 = FORECAST.horizons['60'];
   const al = FORECAST.alert;
   const bestRelief = rankedProjects.reduce((m, p) => (p.delay_reduction_pct > m.delay_reduction_pct ? p : m), rankedProjects[0]);
-  const maxHours = Math.max(...rankedProjects.map((p) => p.daily_veh_hours_saved));
 
   return (
     <div id="trained-model-view" className="space-y-6 pb-12">
@@ -505,10 +504,6 @@ export const TrainedModelView: React.FC = () => {
             <div className="flex justify-between py-1 border-b border-slate-100">
               <span className="text-slate-500">Biggest delay cut:</span>
               <span className="font-mono font-bold text-emerald-600">{bestRelief.delay_reduction_pct}% ({bestRelief.candidate_id})</span>
-            </div>
-            <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500">Most hours saved:</span>
-              <span className="font-mono font-bold text-emerald-600">{maxHours.toLocaleString()} hrs/day</span>
             </div>
             <div className="flex justify-between py-1">
               <span className="text-slate-500">Sample scenarios:</span>
