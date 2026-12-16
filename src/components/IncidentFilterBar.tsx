@@ -55,6 +55,7 @@ export const IncidentFilterBar: React.FC<IncidentFilterBarProps> = ({
         {/* Severity filter */}
         <select
           id="severity-filter-select"
+          aria-label="Severity"
           value={filter.severity}
           onChange={(e) =>
             onChangeFilter({ ...filter, severity: e.target.value as 'all' | IncidentSeverity })
