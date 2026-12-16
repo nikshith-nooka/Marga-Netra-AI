@@ -150,6 +150,8 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
             <div className="flex items-center gap-2 md:hidden">
               <button
                 type="button"
+                aria-label="Show or hide alerts"
+                aria-expanded={isSidebarOpen}
                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                 className="p-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 text-xs font-bold"
               >
