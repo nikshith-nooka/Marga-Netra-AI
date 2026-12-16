@@ -103,3 +103,33 @@ describe('search', () => {
     await expect(geocodeLocation('zzqqxx nowhere')).rejects.toThrow(/not found/i);
   });
 });
+
+describe('search does not guess', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const asked = () => {
+    const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify([{ lat: '1', lon: '2', display_name: 'A, B, C' }])));
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  };
+
+  it('looks up names that only look like a listed city or like coordinates', async () => {
+    for (const q of ['Niger', 'a', 'Highway 44, 12 km mark', 'I-280 45']) {
+      const f = asked();
+      expect((await geocodeLocation(q)).lat).toBe(1);
+      expect(f).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('reads the coordinates the report form fills in, and whole-word city starts', async () => {
+    const f = asked();
+    expect(await geocodeLocation('GPS (25.2000, -55.2700)')).toMatchObject({ lat: 25.2, lng: -55.27 });
+    expect((await geocodeLocation('hydera')).foundLocationName).toBe('Hyderabad, India');
+    expect((await geocodeLocation('York')).foundLocationName).toBe('New York, United States');
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('says the search is down instead of "not found"', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('busy', { status: 503 })));
+    await expect(geocodeLocation('Pune')).rejects.toThrow(/not available/i);
+  });
+});
