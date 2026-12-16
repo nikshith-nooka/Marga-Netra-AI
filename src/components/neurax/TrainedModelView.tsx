@@ -83,9 +83,9 @@ export const TrainedModelView: React.FC = () => {
               <span>How Neura-X Forecasts Work</span>
             </h1>
             <p className="text-sm text-slate-300 mt-1.5 max-w-3xl leading-relaxed">
-              The speed forecast and the slowdown alert learned from <strong>{FORECAST.data.rows.toLocaleString()} real 5-minute speed readings</strong> on {FORECAST.data.links} New York City roads (NYC DOT, Jan to Dec 2026),
-              then were checked on {FORECAST.data.split_rows.test.toLocaleString()} readings from Oct to Dec that they never saw. The road network on the other pages is a demo city, so its numbers are examples.
-              Queue spread, detours and the infrastructure ranking use standard traffic formulas, not learned models.
+              The speed forecast and the slowdown alert learned from <strong>{FORECAST.data.split_rows.train.toLocaleString()} real 5-minute speed readings</strong> on {FORECAST.data.links} New York City roads (NYC DOT, Jan to Jul 2026),
+              then were checked on {FORECAST.data.split_rows.test.toLocaleString()} readings from Oct to Dec that they never saw. The forecast is only 0.5% to 3% better than guessing that nothing changes. The road network on the other pages is a demo city, so its numbers are examples.
+              Queue spread, detours and the infrastructure ranking use simple formulas, not learned models, and their savings are examples.
             </p>
           </div>
 
@@ -168,6 +168,7 @@ export const TrainedModelView: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Current Speed"
                   min="5"
                   max="80"
                   value={currentSpeed}
@@ -183,6 +184,7 @@ export const TrainedModelView: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Free-Flow Speed"
                   min="30"
                   max="100"
                   value={freeFlowSpeed}
@@ -198,6 +200,7 @@ export const TrainedModelView: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Corridor Flow Rate"
                   min="200"
                   max="4000"
                   step="50"
@@ -214,6 +217,7 @@ export const TrainedModelView: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Segment Capacity"
                   min="500"
                   max="4500"
                   step="50"
@@ -230,6 +234,7 @@ export const TrainedModelView: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Queue Accumulation"
                   min="0"
                   max="50"
                   value={queueVeh}
@@ -245,6 +250,7 @@ export const TrainedModelView: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Lane Occupancy"
                   min="5"
                   max="100"
                   value={occupancyPct}
@@ -260,6 +266,7 @@ export const TrainedModelView: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Rainfall / Monsoon Intensity"
                   min="0"
                   max="1"
                   step="0.05"
@@ -276,6 +283,7 @@ export const TrainedModelView: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="Hour of Day (Peak Factor)"
                   min="0"
                   max="23"
                   value={hourOfDay}
@@ -561,7 +569,7 @@ export const TrainedModelView: React.FC = () => {
             <Activity className="w-5 h-5 text-indigo-600" />
           </div>
 
-          <div className="mt-4 overflow-x-auto">
+          <div tabIndex={0} className="mt-4 overflow-x-auto">
             <table className="w-full text-xs text-left">
               <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
@@ -624,7 +632,7 @@ export const TrainedModelView: React.FC = () => {
           </span>
         </div>
 
-        <div className="mt-4 overflow-x-auto">
+        <div tabIndex={0} className="mt-4 overflow-x-auto">
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
               <tr>
