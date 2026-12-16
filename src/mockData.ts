@@ -8,6 +8,8 @@ export const CITY_PRESETS: CityPreset[] = [
   { name: 'London, UK', lat: 51.5074, lng: -0.1278, zoom: 13 }
 ];
 
+// Sample alerts so the map is not empty on first visit. They are examples, not live reports,
+// and every one is labelled "Sample alert" in the app.
 export const INITIAL_INCIDENTS: TrafficIncident[] = [
   {
     id: 'inc-1',
@@ -19,12 +21,12 @@ export const INITIAL_INCIDENTS: TrafficIncident[] = [
     lng: -122.3942,
     severity: 'critical',
     reportedAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
-    reportedBy: 'HighwayPatrolBot & 14 drivers',
+    reportedBy: 'Sample alert (not live)',
     upvotes: 28,
-    verified: true,
+    verified: false,
     laneBlocked: 'Left and Center 2 lanes blocked',
     estimatedClearance: '~45 mins',
-    tags: ['Ambulance On Scene', 'Heavy Tow Required']
+    tags: ['Sample alert', 'Ambulance On Scene', 'Heavy Tow Required']
   },
   {
     id: 'inc-2',
@@ -36,12 +38,12 @@ export const INITIAL_INCIDENTS: TrafficIncident[] = [
     lng: -122.4045,
     severity: 'critical',
     reportedAt: new Date(Date.now() - 1000 * 60 * 35).toISOString(),
-    reportedBy: 'CityWorks_Dispatch',
+    reportedBy: 'Sample alert (not live)',
     upvotes: 42,
-    verified: true,
+    verified: false,
     laneBlocked: 'All lanes closed both ways',
     estimatedClearance: 'Until 6:00 PM',
-    tags: ['Full Road Closure', 'Detour Active']
+    tags: ['Sample alert', 'Full Road Closure', 'Detour Active']
   },
   {
     id: 'inc-3',
@@ -53,12 +55,12 @@ export const INITIAL_INCIDENTS: TrafficIncident[] = [
     lng: -122.4215,
     severity: 'minor',
     reportedAt: new Date(Date.now() - 1000 * 60 * 8).toISOString(),
-    reportedBy: 'Commuter_Alex',
+    reportedBy: 'Sample alert (not live)',
     upvotes: 9,
     verified: false,
     laneBlocked: 'Right turn lane restricted',
     estimatedClearance: '~15 mins',
-    tags: ['Minor Delay', 'Passable']
+    tags: ['Sample alert', 'Minor Delay', 'Passable']
   },
   {
     id: 'inc-4',
@@ -70,12 +72,12 @@ export const INITIAL_INCIDENTS: TrafficIncident[] = [
     lng: -122.4068,
     severity: 'moderate',
     reportedAt: new Date(Date.now() - 1000 * 60 * 95).toISOString(),
-    reportedBy: 'Caltrans_AutoAlert',
+    reportedBy: 'Sample alert (not live)',
     upvotes: 19,
-    verified: true,
+    verified: false,
     laneBlocked: 'Right two lanes',
     estimatedClearance: 'Open at 5:00 AM',
-    tags: ['Scheduled Work', 'Speed Limit 35 MPH']
+    tags: ['Sample alert', 'Scheduled Work', 'Speed Limit 35 MPH']
   },
   {
     id: 'inc-5',
@@ -87,12 +89,12 @@ export const INITIAL_INCIDENTS: TrafficIncident[] = [
     lng: -122.4412,
     severity: 'moderate',
     reportedAt: new Date(Date.now() - 1000 * 60 * 4).toISOString(),
-    reportedBy: 'Driver_SamanthaR',
+    reportedBy: 'Sample alert (not live)',
     upvotes: 17,
-    verified: true,
+    verified: false,
     laneBlocked: 'Fast lane impacted',
     estimatedClearance: 'Road Crew En Route',
-    tags: ['Debris Alert', 'Hazardous']
+    tags: ['Sample alert', 'Debris Alert', 'Hazardous']
   },
   {
     id: 'inc-6',
@@ -104,11 +106,11 @@ export const INITIAL_INCIDENTS: TrafficIncident[] = [
     lng: -122.3937,
     severity: 'minor',
     reportedAt: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
-    reportedBy: 'SFMTA Official',
+    reportedBy: 'Sample alert (not live)',
     upvotes: 35,
-    verified: true,
+    verified: false,
     laneBlocked: 'Northbound access restricted',
     estimatedClearance: 'Reopening at 4:00 PM',
-    tags: ['Event Detour', 'Pedestrian Traffic']
+    tags: ['Sample alert', 'Event Detour', 'Pedestrian Traffic']
   }
 ];
