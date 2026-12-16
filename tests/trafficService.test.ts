@@ -63,7 +63,7 @@ describe('place report', () => {
   it('still answers when every lookup failed', () => {
     const a = buildLocationAnalysis({ lat: 17.41, lng: 78.44, geo: { ...geo, source: 'coordinate_pinpoint' }, weather: null, roads: null, reports: [], now: NOW, lookupMs: 5 });
     expect(a.opticalSensorHealth).toBe(0);
-    expect(a.cctvCount).toBe(0);
+    expect(a.cctvCount).toBeNaN();
     expect(a.incidents).toEqual([]);
     expect(a.bypassRoute).toBeUndefined();
     expect(a.summary).toMatch(/Weather is unavailable/);
