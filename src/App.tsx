@@ -30,6 +30,8 @@ interface UserProfile {
   email: string;
 }
 
+const gpsText = (c: { lat: number; lng: number }) => `GPS (${c.lat.toFixed(4)}, ${c.lng.toFixed(4)})`;
+
 export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -86,10 +88,12 @@ export default function App() {
     setTimeout(() => setToastMessage(null), 3500);
   }, []);
 
-  // Handle local video file upload
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
+  // Show the visitor's own video. It is played from their device and never uploaded.
+  const showVideo = (file: File | undefined) => {
+    if (file && !file.type.startsWith('video/')) {
+      showToast('That is not a video file.');
+    } else if (file) {
+      if (videoSrc.startsWith('blob:')) URL.revokeObjectURL(videoSrc);
       const objectUrl = URL.createObjectURL(file);
       setVideoSrc(objectUrl);
       setVideoPoster('');
@@ -104,17 +108,7 @@ export default function App() {
   // Drag and drop video file onto the screen
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    const file = e.dataTransfer.files?.[0];
-    if (file && file.type.startsWith('video/')) {
-      const objectUrl = URL.createObjectURL(file);
-      setVideoSrc(objectUrl);
-      setVideoPoster('');
-      setCustomVideoName(file.name);
-      showToast(`Loaded video: ${file.name}`);
-      setTimeout(() => {
-        videoRef.current?.play().catch(() => {});
-      }, 100);
-    }
+    showVideo(e.dataTransfer.files?.[0]);
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -165,14 +159,14 @@ export default function App() {
     e.preventDefault();
     if (!reportTitle.trim() || !reportLocation.trim()) return;
 
-    // Place the pin where the user clicked, or where the typed place is (no more random spots).
-    let coords = radarCoords;
+    // Pin the clicked spot, unless the person replaced its coordinates with a place of their own.
+    let coords = radarCoords && reportLocation.trim() === gpsText(radarCoords) ? radarCoords : null;
     if (!coords) {
       try {
         const g = await geocodeLocation(reportLocation);
         coords = { lat: g.lat, lng: g.lng };
       } catch {
-        showToast('Could not find that place. Click the map where it happened instead.');
+        showToast('Could not find that place. Close this form and click the map where it happened.');
         return;
       }
     }
@@ -195,7 +189,8 @@ export default function App() {
       estimatedClearance: 'Not known yet',
       tags: ['Your report', 'Saved on this device']
     };
-    saveReport(newIncident).catch(() => {});
+    const saved = await saveReport(newIncident).then(() => true, () => false);
+    if (!saved) newIncident.tags = ['Your report'];
 
     setTimeout(() => {
       setIncidents((prev) => [newIncident, ...prev]);
@@ -204,7 +199,7 @@ export default function App() {
       setReportTitle('');
       setReportLocation('');
       setReportDetails('');
-      showToast('Alert added to the Live Radar and saved on this device.');
+      showToast(saved ? 'Alert added to the Live Radar and saved on this device.' : 'Alert added, but this browser did not let us save it. It will be gone after a reload.');
     }, 900);
   };
 
@@ -220,7 +215,7 @@ export default function App() {
         type="file"
         ref={fileInputRef}
         accept="video/*"
-        onChange={handleFileUpload}
+        onChange={(e) => showVideo(e.target.files?.[0])}
         className="hidden"
         id="video-file-input"
       />
@@ -315,7 +310,7 @@ export default function App() {
           onOpenReportModal={(prefillCoords) => {
             if (prefillCoords) {
               setRadarCoords(prefillCoords);
-              setReportLocation(`GPS (${prefillCoords.lat.toFixed(4)}, ${prefillCoords.lng.toFixed(4)})`);
+              setReportLocation(gpsText(prefillCoords));
             }
             setIsReportOpen(true);
           }}
@@ -324,8 +319,10 @@ export default function App() {
             setIncidents((prev) =>
               prev.map((inc) => (inc.id === id ? { ...inc, upvotes: inc.upvotes + 1 } : inc))
             );
-            addFeedback({ kind: 'confirm_incident', target: id, value: 'confirmed' }).catch(() => {});
-            showToast('Thanks, your confirmation is saved on this device.');
+            addFeedback({ kind: 'confirm_incident', target: id, value: 'confirmed' }).then(
+              () => showToast('Thanks, your confirmation is saved on this device.'),
+              () => showToast('This browser did not let us save your confirmation.')
+            );
           }}
           onReplayIntro={() => setShowIntro(true)}
         />
@@ -481,6 +478,7 @@ export default function App() {
           <div className="relative w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl text-slate-900">
             {/* Close button */}
             <button
+              aria-label="Close"
               onClick={() => setIsLoginOpen(false)}
               className="absolute top-5 right-5 p-1.5 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 transition-colors"
             >
@@ -499,12 +497,13 @@ export default function App() {
 
             <form onSubmit={handleLoginSubmit} className="space-y-3.5">
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                <label htmlFor="login-email" className="block text-[11px] font-bold text-slate-700 mb-1">
                   Email Address / Officer ID
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
+                    id="login-email"
                     type="email"
                     required
                     placeholder="officer@marganetra.gov"
@@ -516,12 +515,13 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                <label htmlFor="login-password" className="block text-[11px] font-bold text-slate-700 mb-1">
                   Password
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
+                    id="login-password"
                     type="password"
                     required
                     placeholder="••••••••"
@@ -575,6 +575,7 @@ export default function App() {
           <div className="relative w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl text-slate-900">
             {/* Close button */}
             <button
+              aria-label="Close"
               onClick={() => setIsReportOpen(false)}
               className="absolute top-5 right-5 p-1.5 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 transition-colors"
             >
@@ -585,7 +586,7 @@ export default function App() {
               <div className="py-8 flex flex-col items-center justify-center text-center">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 mb-3 animate-bounce" />
                 <h3 className="text-lg font-bold text-slate-900">Alert Saved</h3>
-                <p className="text-xs text-slate-500 mt-1">Added to the Live Radar and saved on this device.</p>
+                <p className="text-xs text-slate-500 mt-1">Added to the Live Radar.</p>
               </div>
             ) : (
               <form onSubmit={handleReportSubmit} className="space-y-4">
@@ -638,10 +639,11 @@ export default function App() {
 
                 {/* Location Input */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  <label htmlFor="report-location" className="block text-[11px] font-bold text-slate-700 mb-1">
                     Location / Highway Name
                   </label>
                   <input
+                    id="report-location"
                     type="text"
                     required
                     placeholder="e.g., National Highway 44 near Toll Plaza"
@@ -653,10 +655,11 @@ export default function App() {
 
                 {/* Title */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  <label htmlFor="report-title" className="block text-[11px] font-bold text-slate-700 mb-1">
                     Short Summary
                   </label>
                   <input
+                    id="report-title"
                     type="text"
                     required
                     placeholder="e.g., 2-Vehicle Collision blocking right lane"
@@ -668,10 +671,11 @@ export default function App() {
 
                 {/* Details */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  <label htmlFor="report-details" className="block text-[11px] font-bold text-slate-700 mb-1">
                     Additional Details (Optional)
                   </label>
                   <textarea
+                    id="report-details"
                     rows={2}
                     placeholder="e.g., Traffic slow, emergency assistance dispatched."
                     value={reportDetails}
