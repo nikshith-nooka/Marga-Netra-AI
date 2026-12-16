@@ -20,15 +20,21 @@ export const EmergencyView: React.FC = () => {
   const [dest, setDest] = useState('N085');
   const [result, setResult] = useState<GreenWaveResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [isDispatched, setIsDispatched] = useState(false);
 
   const handleDispatch = () => {
     setLoading(true);
     setTimeout(() => {
-      const res = neuraxEngine.dispatchGreenWave(origin, dest);
-      setResult(res);
+      try {
+        setResult(neuraxEngine.dispatchGreenWave(origin.trim(), dest));
+        setError(null);
+        setIsDispatched(true);
+      } catch (e) {
+        setResult(null);
+        setError((e as Error).message);
+      }
       setLoading(false);
-      setIsDispatched(true);
     }, 400);
   };
 
@@ -100,6 +106,7 @@ export const EmergencyView: React.FC = () => {
                 value={origin}
                 onChange={(e) => setOrigin(e.target.value.toUpperCase())}
                 placeholder="e.g. N001"
+                aria-label="Origin junction"
                 className="w-full px-3 py-2 text-xs font-mono font-bold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-hidden focus:border-rose-500"
               />
             </div>
@@ -111,10 +118,12 @@ export const EmergencyView: React.FC = () => {
               </label>
               <div className="space-y-1.5 mb-2">
                 {hospitals.map((h) => (
-                  <div
+                  <button
                     key={h.node}
+                    type="button"
+                    aria-pressed={dest === h.node}
                     onClick={() => setDest(h.node)}
-                    className={`p-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between transition-colors ${
+                    className={`w-full text-left p-2 rounded-lg border text-xs cursor-pointer flex items-center justify-between transition-colors ${
                       dest === h.node
                         ? 'bg-rose-50/80 border-rose-300 text-rose-900 font-bold'
                         : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
@@ -124,10 +133,11 @@ export const EmergencyView: React.FC = () => {
                     <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-slate-200">
                       {h.node}
                     </span>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
+            {error && <p role="alert" className="text-xs font-semibold text-rose-700">{error}</p>}
           </div>
 
           <button
