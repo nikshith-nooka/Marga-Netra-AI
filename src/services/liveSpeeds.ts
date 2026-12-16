@@ -40,21 +40,23 @@ export function isInNyc(lat: number, lng: number): boolean {
 export function parseLinkPoints(raw: string): [number, number][] {
   const out: [number, number][] = [];
   for (const pair of raw.trim().split(/\s+/)) {
+    // The feed cuts long lists mid-number ("40.73,-73.8"), which would draw a line across the city:
+    // keep only pairs with at least 4 decimals (about 10 m) that lie inside the city.
+    if (!/^-?\d+\.\d{4,},-?\d+\.\d{4,}$/.test(pair)) continue;
     const [la, lo] = pair.split(',').map(Number);
-    // The feed sometimes truncates the last pair; skip anything outside the city.
     if (Number.isFinite(la) && Number.isFinite(lo) && isInNyc(la, lo)) out.push([lo, la]);
   }
   return out;
 }
 
-/** Keep the newest reading per link and convert to km/h. */
+/** Keep the newest reading per link and convert to km/h. The feed writes 0 for "no reading", so 0 is skipped. */
 export function parseSpeeds(rows: any[]): LiveSpeeds {
   const seen = new Map<string, LiveLink>();
   for (const r of rows) {
     if (!r?.link_id || seen.has(r.link_id)) continue;
     const mph = Number(r.speed);
     const coords = parseLinkPoints(String(r.link_points || ''));
-    if (!Number.isFinite(mph) || mph < 0 || coords.length < 2) continue;
+    if (!Number.isFinite(mph) || mph <= 0 || coords.length < 2) continue;
     const speedKmh = Math.round(mph * MPH_TO_KMH);
     seen.set(r.link_id, {
       id: String(r.link_id),
