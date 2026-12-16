@@ -391,7 +391,7 @@ export default function App() {
               </div>
 
               {/* Center: Neura-X AI, Live Radar and 3D Globe Buttons */}
-              <div className="flex items-center gap-2 px-1">
+              <div className="flex items-center gap-1 sm:gap-2 px-1">
                 <button
                   id="nav-neurax-btn"
                   onClick={() => {
@@ -408,7 +408,7 @@ export default function App() {
                   title="Open the Neura-X city traffic dashboard"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Neura-X AI</span>
+                  <span className="hidden sm:inline">Neura-X AI</span>
                   {currentUser && (
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-0.5" />
                   )}
@@ -424,7 +424,7 @@ export default function App() {
                   title="Open the street map with traffic alerts"
                 >
                   <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                  <span>Live Radar</span>
+                  <span className="hidden sm:inline">Live Radar</span>
                 </button>
 
                 <button
@@ -437,7 +437,7 @@ export default function App() {
                   title="Open the 3D globe"
                 >
                   <Globe className="w-3.5 h-3.5 text-cyan-300" />
-                  <span>3D Globe</span>
+                  <span className="hidden sm:inline">3D Globe</span>
                 </button>
               </div>
 
@@ -453,7 +453,7 @@ export default function App() {
                       showToast('Sign in');
                     }
                   }}
-                  className="rounded-full bg-white/95 hover:bg-white active:scale-95 text-black font-semibold text-xs sm:text-sm px-4 sm:px-6 py-2 sm:py-2.5 shadow-md transition-all whitespace-nowrap tracking-tight cursor-pointer"
+                  className="rounded-full bg-white/95 hover:bg-white active:scale-95 text-black font-semibold text-xs sm:text-sm px-3 sm:px-6 py-2 sm:py-2.5 shadow-md transition-all whitespace-nowrap max-w-[64px] sm:max-w-none truncate tracking-tight cursor-pointer"
                   title={currentUser ? `Logged in as ${currentUser.name} (Click to logout)` : 'Click to Login'}
                 >
                   {currentUser ? currentUser.name || currentUser.email : 'Login'}
