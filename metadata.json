@@ -1,10 +1,5 @@
 {
-  "name": "Remix Remix MargaNetra",
-  "description": "Real-time traffic surveillance, Neura-X AI forecasting, spillback tracing, emergency green wave corridor dispatch, and live highway monitoring.",
-  "requestFramePermissions": [
-    "geolocation"
-  ],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "name": "MargaNetra",
+  "description": "Street map with traffic alerts, live New York City road speeds, a 3D globe of typical traffic, and road-by-road forecasts for a demo city network. Runs in the browser with no API keys.",
+  "requestFramePermissions": []
 }
