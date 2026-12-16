@@ -93,7 +93,7 @@ export const InfrastructureView: React.FC = () => {
 
         <div className="flex items-center gap-3">
           <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 text-right">
-            <div className="text-[10px] uppercase font-bold text-slate-400">Total Commuter Hours Saved</div>
+            <div className="text-[10px] uppercase font-bold text-slate-400">Total Commuter Hours Saved (demo)</div>
             <div className="text-sm font-extrabold text-indigo-600 font-mono">
               {totalVehHoursSaved.toLocaleString()} hrs/day
             </div>
@@ -130,7 +130,7 @@ export const InfrastructureView: React.FC = () => {
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Validated Incident Scenarios ({scenarios.length})</span>
+          <span>Sample Incident Scenarios ({scenarios.length})</span>
         </button>
       </div>
 
