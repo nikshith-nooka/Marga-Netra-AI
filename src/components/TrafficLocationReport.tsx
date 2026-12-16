@@ -55,7 +55,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
             </span>
             <span className="text-[10px] font-black tracking-widest uppercase text-emerald-400">
-              Pinpoint Geolocation Mapped
+              Place Found
             </span>
           </div>
           {geo?.countryCode && (
@@ -85,7 +85,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
           <div className="bg-white/5 p-2 rounded-xl border border-white/5 space-y-0.5">
             <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
               <Compass className="w-3 h-3 text-cyan-400" />
-              Pinpoint Coordinates
+              Coordinates
             </span>
             <p className="font-mono font-bold text-white text-[11px] truncate">
               {coords.lat >= 0 ? `${coords.lat.toFixed(4)}°N` : `${Math.abs(coords.lat).toFixed(4)}°S`},{' '}
@@ -96,10 +96,10 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
           <div className="bg-white/5 p-2 rounded-xl border border-white/5 space-y-0.5">
             <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
               <Layers className="w-3 h-3 text-amber-400" />
-              Terrain & Corridor Class
+              Area Type
             </span>
             <p className="font-bold text-amber-200 text-[11px] truncate">
-              {geo?.terrainType || 'Regional Corridor'}
+              {geo?.terrainType || 'Not known'}
             </p>
           </div>
 
@@ -107,7 +107,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
             <div className="bg-white/5 p-2 rounded-xl border border-white/5 space-y-0.5 col-span-2">
               <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                 <Radio className="w-3 h-3 text-indigo-400" />
-                Target Corridor Route
+                Road or Area
               </span>
               <p className="font-bold text-white text-[11px] truncate">
                 {geo.roadOrCorridor}
@@ -129,7 +129,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-black tracking-widest uppercase text-slate-400">
-            Real-Time Corridor Telemetry
+            Typical Traffic Right Now
           </span>
           <span
             className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border ${getBadgeStyle(
@@ -148,7 +148,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
             </span>
             <span className="text-base font-black text-slate-900">{result.speedKmh} km/h</span>
             <span className="text-[9px] font-semibold text-slate-400 block mt-0.5">
-              Limit {result.speedLimitKmh || 80} km/h
+              Limit {result.speedLimitKmh} km/h
             </span>
           </div>
 
@@ -161,7 +161,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
               {result.congestionPercentage}%
             </span>
             <span className="text-[9px] font-semibold text-slate-400 block mt-0.5">
-              Flow Index
+              Below free flow
             </span>
           </div>
 
@@ -172,7 +172,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
             </span>
             <span className="text-base font-black text-slate-900">+{result.delayMinutes}m</span>
             <span className="text-[9px] font-semibold text-slate-400 block mt-0.5">
-              Corridor Delay
+              On a 5 km drive
             </span>
           </div>
         </div>
@@ -183,12 +183,12 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
         <div className="flex items-center gap-2">
           <Video className="w-4 h-4 text-indigo-600 shrink-0" />
           <span className="font-bold text-slate-700">
-            {result.cctvCount} Live CCTV Feeds
+            Mapped cameras: {Number.isFinite(result.cctvCount) ? result.cctvCount : 'unknown'}
           </span>
         </div>
         <div className="flex items-center gap-3 text-[11px] font-mono font-bold text-slate-500">
-          <span className="text-emerald-600">Health: {result.opticalSensorHealth || 98}%</span>
-          <span>Latency: {result.telemetryLatencyMs || 34}ms</span>
+          <span className="text-emerald-600">Sources: {result.opticalSensorHealth}%</span>
+          <span>Lookup: {result.telemetryLatencyMs}ms</span>
         </div>
       </div>
 
@@ -196,7 +196,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
       <div className="space-y-2">
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
           <Activity className="w-3.5 h-3.5 text-blue-600" />
-          Pinpoint Situational Briefing
+          Summary
         </h4>
         <p className="text-xs text-slate-600 font-medium leading-relaxed bg-blue-50/50 p-4 rounded-2xl border border-blue-100/60">
           {result.summary}
@@ -208,7 +208,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
         <div className="space-y-3">
           <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
             <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
-            Localized Incidents ({result.incidents.length})
+            Your Reports Nearby ({result.incidents.length})
           </h4>
           <div className="space-y-2.5">
             {result.incidents.map((inc) => (
@@ -257,7 +257,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-emerald-800">
               <Route className="w-4 h-4 text-emerald-600" />
-              <span>Localized Smart Bypass</span>
+              <span>Other Main Road Nearby</span>
             </div>
             {onHighlightBypass && (
               <button
@@ -277,7 +277,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
       {result.recommendations && result.recommendations.length > 0 && (
         <div className="space-y-2">
           <h4 className="text-xs font-black uppercase tracking-wider text-slate-400">
-            Local Dispatch Protocols
+            Tips
           </h4>
           <div className="space-y-2">
             {result.recommendations.map((rec, i) => (
