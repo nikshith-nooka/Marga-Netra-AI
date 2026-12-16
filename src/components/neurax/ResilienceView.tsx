@@ -44,13 +44,13 @@ export const ResilienceView: React.FC = () => {
             <span>Network Resilience & Single-Point-of-Failure Stress Testing</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Simulate partial or complete corridor closures and quantify macroscopic cascading delays across the metropolitan topology.
+            What a closed road could do to the demo city. The results are rule-of-thumb examples, not a traffic simulation.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-            Network Stress Model: Dynamic Equilibrium
+            Rule-of-thumb estimate
           </span>
         </div>
       </div>
@@ -76,6 +76,7 @@ export const ResilienceView: React.FC = () => {
                 value={targetSegment}
                 onChange={(e) => setTargetSegment(e.target.value.toUpperCase())}
                 placeholder="R0435"
+                aria-label="Road to close"
                 className="w-full px-3 py-2 text-xs font-mono font-bold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-hidden focus:border-rose-500"
               />
             </div>
@@ -219,7 +220,7 @@ export const ResilienceView: React.FC = () => {
             <Award className="w-4 h-4 text-amber-500" />
             <span>Top 10 Most Critical Road Segments (Vulnerability Ranking)</span>
           </h3>
-          <span className="text-xs text-slate-400">Based on Graph Betweenness & Volume</span>
+          <span className="text-xs text-slate-400">Based on importance, flow and connections</span>
         </div>
 
         <div className="overflow-x-auto">
