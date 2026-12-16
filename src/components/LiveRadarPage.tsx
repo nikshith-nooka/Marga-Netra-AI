@@ -19,6 +19,7 @@ import { IncidentFilterBar } from './IncidentFilterBar';
 import { IncidentCard } from './IncidentCard';
 import { TrafficIncident, CityPreset, IncidentFilter } from '../types';
 import { CITY_PRESETS } from '../mockData';
+import { downloadExport } from '../services/localStore';
 
 interface LiveRadarPageProps {
   incidents: TrafficIncident[];
@@ -54,7 +55,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
   const [currentCity, setCurrentCity] = useState<CityPreset>(() => {
     if (initialCoords) {
       return {
-        name: initialCityName || 'Target Surveillance Point',
+        name: initialCityName || 'Selected place',
         lat: initialCoords.lat,
         lng: initialCoords.lng,
         zoom: 14
@@ -114,7 +115,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
                 type="button"
                 onClick={onBack}
                 className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 shadow-sm transition-all cursor-pointer"
-                title="Return to Optical Surveillance Feed"
+                title="Back to the highway video"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
@@ -122,7 +123,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
               <div
                 onClick={onReplayIntro}
                 className="flex items-center gap-2.5 cursor-pointer group"
-                title="Click to view MargaNetra 3-Mode Intro Animations"
+                title="Replay the intro"
               >
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-black shadow-lg shadow-blue-500/25 border border-white/20 group-hover:scale-105 transition-transform">
                   <Radio className="w-4 h-4 animate-pulse" />
@@ -134,11 +135,11 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
                     </span>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                      GOOGLE MAPS
+                      OPENSTREETMAP
                     </span>
                   </div>
                   <p className="text-[10px] font-semibold text-slate-400">
-                    Live Street Flow & Traffic Incident Platform
+                    Street map with traffic alerts
                   </p>
                 </div>
               </div>
@@ -191,7 +192,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
                 type="button"
                 onClick={onOpenNeuraX}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-600 border border-indigo-500/50 text-white text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95"
-                title="Launch Neura-X AI Traffic Intelligence Dashboard"
+                title="Open the Neura-X city traffic dashboard"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                 <span className="hidden sm:inline">Neura-X AI</span>
@@ -203,7 +204,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
               type="button"
               onClick={onOpenGlobe}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-xs font-bold transition-all cursor-pointer shadow-sm"
-              title="Open Global 3D Planetary View"
+              title="Open the 3D globe"
             >
               <Globe className="w-4 h-4 text-cyan-400" />
               <span className="hidden sm:inline">3D Globe</span>
@@ -258,7 +259,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-amber-400" />
                 <h3 className="text-sm font-black text-white tracking-tight uppercase">
-                  Verified Alert Log
+                  Alert Log
                 </h3>
               </div>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/30">
@@ -282,7 +283,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
                   <AlertTriangle className="w-8 h-8 text-slate-500" />
                   <p className="text-sm font-bold text-slate-300">No Incidents Found</p>
                   <p className="text-xs text-slate-500">
-                    Try adjusting your keyword filter or check another metro area.
+                    Try another search word or city, or click the map to report something.
                   </p>
                 </div>
               ) : (
@@ -300,8 +301,15 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
 
             {/* Footer Guidance */}
             <div className="p-3 border-t border-slate-800 bg-slate-950/70 text-[11px] text-slate-400 flex items-center justify-between">
-              <span>Click on any card to pan Google Map</span>
-              <span className="text-amber-400 font-bold">● Live Sync</span>
+              <span>Click a card to show it on the map</span>
+              <button
+                type="button"
+                onClick={() => downloadExport().catch(() => {})}
+                className="text-amber-400 font-bold hover:text-amber-300 cursor-pointer"
+                title="Download the alerts and confirmations you saved on this device (JSON)"
+              >
+                ● Export my reports
+              </button>
             </div>
           </aside>
         )}
