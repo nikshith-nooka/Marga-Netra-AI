@@ -33,12 +33,10 @@ export interface PinpointGeoInfo {
   stateOrProvince: string;
   country: string;
   countryCode: string;
-  continent?: string;
   roadOrCorridor?: string;
   timeZone?: string;
-  plusCode?: string;
   terrainType: string;
-  source: 'reverse_osm' | 'reverse_bdc' | 'coordinate_pinpoint';
+  source: 'reverse_osm' | 'coordinate_pinpoint';
 }
 
 export interface LocationTrafficAnalysis {
@@ -75,10 +73,11 @@ export async function geocodeLocation(
 ): Promise<{ lat: number; lng: number; foundLocationName: string }> {
   const clean = query.trim().toLowerCase();
 
-  // 1. Direct match with major cities
-  const matched = majorCities.find(
-    (c) => c.name.toLowerCase().includes(clean) || c.country.toLowerCase().includes(clean)
-  );
+  // 1. A listed city (whole name or the start of a word in it) or its country (whole name).
+  // Not any substring: "Oman" must not find Romania, nor "a" the first city.
+  const matched =
+    majorCities.find((c) => c.name.toLowerCase() === clean || c.country.toLowerCase() === clean) ??
+    (clean.length >= 3 ? majorCities.find((c) => ` ${c.name.toLowerCase()}`.includes(` ${clean}`)) : undefined);
   if (matched) {
     return {
       lat: matched.lat,
@@ -87,12 +86,12 @@ export async function geocodeLocation(
     };
   }
 
-  // 2. Coordinate parsing e.g. "17.38, 78.48" or "25.20, 55.27"
-  const coordsMatch = query.match(/([-+]?\d+\.?\d*)[,\s]+([-+]?\d+\.?\d*)/);
+  // 2. Coordinates only, e.g. "17.38, 78.48" or "GPS (25.20, 55.27)". "Highway 44 12 km" is a place name, not a point.
+  const coordsMatch = query.match(/^\s*(?:gps\s*)?\(?\s*([-+]?\d+(?:\.\d+)?)°?[,\s]+([-+]?\d+(?:\.\d+)?)°?\s*\)?\s*$/i);
   if (coordsMatch) {
     const lat = parseFloat(coordsMatch[1]);
     const lng = parseFloat(coordsMatch[2]);
-    if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+    if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
       return {
         lat,
         lng,
@@ -101,21 +100,25 @@ export async function geocodeLocation(
     }
   }
 
-  // 3. Fallback geocode using OpenStreetMap Nominatim
+  // 3. OpenStreetMap Nominatim
+  let data: any;
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`,
+      { signal: AbortSignal.timeout(8000) }
     );
-    const data = await res.json();
-    if (data && data.length > 0) {
-      return {
-        lat: parseFloat(data[0].lat),
-        lng: parseFloat(data[0].lon),
-        foundLocationName: data[0].display_name.split(',').slice(0, 3).join(', ')
-      };
-    }
+    if (!res.ok) throw new Error(`search ${res.status}`);
+    data = await res.json();
   } catch (err) {
-    console.warn('Geocoding service unavailable, falling back:', err);
+    console.warn('Place search unavailable:', err);
+    throw new Error('Place search is not available right now. Try coordinates like 17.38, 78.48.');
+  }
+  if (data && data.length > 0) {
+    return {
+      lat: parseFloat(data[0].lat),
+      lng: parseFloat(data[0].lon),
+      foundLocationName: data[0].display_name.split(',').slice(0, 3).join(', ')
+    };
   }
 
   // Not found: say so instead of silently jumping to another city.
@@ -142,39 +145,16 @@ function cleanLocationString(str?: string): string {
 }
 
 export async function reverseGeocodePinpoint(lat: number, lng: number): Promise<PinpointGeoInfo> {
+  // OpenStreetMap Nominatim. Without an answer the report shows the coordinates only.
   let osmData: any = null;
-  let bdcData: any = null;
-
-  // 1. Query OpenStreetMap Nominatim reverse geocoding with timeout
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2600);
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=14&addressdetails=1`,
-      { signal: controller.signal }
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=14&addressdetails=1&accept-language=en`,
+      { signal: AbortSignal.timeout(6000) }
     );
-    clearTimeout(timeoutId);
-    if (res.ok) {
-      osmData = await res.json();
-    }
+    if (res.ok) osmData = await res.json();
   } catch {
-    // gracefully fall back to BigDataCloud
-  }
-
-  // 2. Query BigDataCloud reverse geocode client (high reliability & English standard)
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2600);
-    const res = await fetch(
-      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`,
-      { signal: controller.signal }
-    );
-    clearTimeout(timeoutId);
-    if (res.ok) {
-      bdcData = await res.json();
-    }
-  } catch {
-    // continue
+    // keep the coordinates
   }
 
   // Extract from OSM
@@ -194,44 +174,18 @@ export async function reverseGeocodePinpoint(lat: number, lng: number): Promise<
   const osmRoad = cleanLocationString(addr.road || addr.highway || addr.street);
   const osmCountryCode = (addr.country_code || '').toUpperCase();
 
-  // Extract from BigDataCloud
-  const bdcLocality = cleanLocationString(bdcData?.locality || bdcData?.city);
-  const bdcDistrict = cleanLocationString(bdcData?.localityInfo?.administrative?.[2]?.name || bdcData?.city);
-  const bdcState = cleanLocationString(bdcData?.principalSubdivision);
-  const bdcCountry = cleanLocationString(bdcData?.countryName);
-  const bdcCountryCode = (bdcData?.countryCode || '').toUpperCase();
-  const bdcContinent = bdcData?.continent || '';
-  const bdcPlusCode = bdcData?.plusCode || '';
-  
-  let timeZone = '';
-  if (bdcData?.localityInfo?.informative) {
-    const tzItem = bdcData.localityInfo.informative.find((i: any) => i.description === 'time zone');
-    if (tzItem) timeZone = tzItem.name;
-  }
+  const locality = osmLocality || osmDistrict || '';
+  const countyOrDistrict = osmDistrict || locality;
+  const stateOrProvince = osmState || '';
+  const country = osmCountry || (osmData ? 'Open water or unmapped area' : 'Place name not available');
+  const countryCode = osmCountryCode || '--';
+  const roadOrCorridor = osmRoad || locality || 'No named road nearby';
 
-  // Synthesize best localized names
-  const locality = osmLocality || bdcLocality || osmDistrict || bdcDistrict || '';
-  const countyOrDistrict = osmDistrict || bdcDistrict || locality;
-  const stateOrProvince = bdcState || osmState || '';
-  const country = bdcCountry || osmCountry || (bdcContinent ? `${bdcContinent}` : 'Open water or unmapped area');
-  const countryCode = bdcCountryCode || osmCountryCode || 'GL';
-  const roadOrCorridor = osmRoad || (locality ? `${locality}` : 'No named road nearby');
-
-  // Detect terrain type
+  // Area type
   let terrainType = 'Road';
-  const informativeDesc = (bdcData?.localityInfo?.informative || []).map((i: any) => (i.name || '').toLowerCase()).join(' ');
-  
-  if (Math.abs(lat) < 30 && (informativeDesc.includes('sahara') || informativeDesc.includes('sahel') || informativeDesc.includes('desert'))) {
-    terrainType = 'Desert road';
-  } else if (osmRoad && (osmRoad.includes('Highway') || osmRoad.includes('Expressway') || osmRoad.includes('Freeway') || osmRoad.includes('Autobahn'))) {
-    terrainType = 'Highway';
-  } else if (addr.city || addr.suburb || bdcLocality) {
-    terrainType = 'City area';
-  } else if (informativeDesc.includes('mountain') || informativeDesc.includes('alps') || informativeDesc.includes('himalaya')) {
-    terrainType = 'Mountain area';
-  } else if (informativeDesc.includes('ocean') || informativeDesc.includes('sea') || (!country || country === 'Open water or unmapped area')) {
-    terrainType = 'Sea or coast';
-  }
+  if (/Highway|Expressway|Freeway|Autobahn/.test(osmRoad)) terrainType = 'Highway';
+  else if (addr.city || addr.suburb) terrainType = 'City area';
+  else if (osmData && !osmCountry) terrainType = 'Sea or coast';
 
   // Formulate pinpoint title and formatted address
   const hierarchyParts = [locality, countyOrDistrict !== locality ? countyOrDistrict : '', stateOrProvince, country]
@@ -254,12 +208,9 @@ export async function reverseGeocodePinpoint(lat: number, lng: number): Promise<
     stateOrProvince: stateOrProvince || '',
     country: country || '',
     countryCode,
-    continent: bdcContinent || '',
     roadOrCorridor,
-    timeZone: timeZone || '',
-    plusCode: bdcPlusCode,
     terrainType,
-    source: osmData ? 'reverse_osm' : bdcData ? 'reverse_bdc' : 'coordinate_pinpoint',
+    source: osmData ? 'reverse_osm' : 'coordinate_pinpoint',
   };
 }
 
