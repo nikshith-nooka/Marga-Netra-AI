@@ -14,7 +14,7 @@ To look before publishing, run `npm run build`, `node cloudflare/prepare.mjs`, t
 | File | What it does |
 |---|---|
 | `prepare.mjs` | Copies `dist/`, splits files Cloudflare would refuse (over 25 MiB), writes the security and cache headers and the Wrangler settings |
-| `worker.js` | Joins the split files again when a browser asks for one; everything else is served as a plain file |
+| `worker.js` | Joins the split files again when a browser asks for one; answers a missing file with a 404 and any other address with the app. Everything else is a plain file |
 
 **Domain:** the `marganetra` DNS record must be set to **Proxied** in Cloudflare; the site is attached to `marganetra.nikshith.cv/*`.
 
