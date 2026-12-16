@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as maplibregl from 'maplibre-gl';
+// Bundled as a real worker file: without this the map stays blank in the production build.
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { TrafficIncident } from '../types';
 import { INCIDENT_TYPE_LABELS } from './IncidentIcon';
@@ -19,6 +21,8 @@ import {
   ThumbsUp,
   MapPin
 } from 'lucide-react';
+
+maplibregl.setWorkerUrl(workerUrl);
 
 interface LiveTrafficMapProps {
   incidents: TrafficIncident[];
@@ -188,7 +192,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
       <div
         id="marganetra-live-map"
         ref={containerRef}
-        className="w-full h-full min-h-[460px]"
+        className="w-full h-full min-h-[460px] [&_.maplibregl-ctrl-bottom-right]:bottom-24! sm:[&_.maplibregl-ctrl-bottom-right]:bottom-12!"
         style={{ width: '100%', height: '100%' }}
       />
 
@@ -380,26 +384,26 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
 
         <div className="flex items-center gap-1.5 text-slate-300">
           <span className="w-3 h-3 rounded-full bg-rose-500 ring-2 ring-rose-500/40 inline-block" />
-          <span className="text-[11px] font-medium">Crash / Hazard</span>
+          <span className="text-[11px] font-medium">Severe</span>
         </div>
 
         <div className="flex items-center gap-1.5 text-slate-300">
           <span className="w-3 h-3 rounded-full bg-amber-500 ring-2 ring-amber-500/40 inline-block" />
-          <span className="text-[11px] font-medium">Closure / Detour</span>
+          <span className="text-[11px] font-medium">Moderate</span>
         </div>
 
         <div className="flex items-center gap-1.5 text-slate-300">
           <span className="w-3 h-3 rounded-full bg-sky-400 ring-2 ring-sky-400/40 inline-block" />
-          <span className="text-[11px] font-medium">Cone / Work</span>
+          <span className="text-[11px] font-medium">Minor</span>
         </div>
 
         {showTrafficLayer && (
-          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-slate-800 text-[11px] text-slate-400">
+          <div className={`${inNyc ? 'flex' : 'hidden'} md:flex flex-wrap items-center gap-2 pl-2 border-l border-slate-800 text-[11px] text-slate-400`}>
             <span>Speed:</span>
             <span className="text-emerald-400 font-bold">Fast</span>
             <span className="text-amber-400 font-bold">Slow</span>
             <span className="text-rose-500 font-bold">Stop</span>
-            <span className="text-slate-500">
+            <span className="text-slate-300">
               {speedsFailed
                 ? '· live speeds unavailable right now'
                 : haveSpeeds
