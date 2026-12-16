@@ -356,7 +356,7 @@ export function buildLocationAnalysis(i: LocationInputs): LocationTrafficAnalysi
 
   const where = main ? roadLabel(main) : geo.locality || 'this spot';
   const summary =
-    `Typical traffic on ${where} for ${clock.label} local time: about ${speedKmh} km/h ` +
+    `Typical traffic near ${where} for ${clock.label} local time: about ${speedKmh} km/h ` +
     `(${limit.known ? 'posted limit' : 'usual limit for this road type'} ${limit.kmh} km/h). ` +
     `This is an estimate from typical daily patterns, not a live reading. ${weatherText}`;
 
@@ -379,7 +379,7 @@ export function buildLocationAnalysis(i: LocationInputs): LocationTrafficAnalysi
     summary,
     incidents: i.reports.map(toIncidentItem),
     bypassRoute: alt ? `${roadLabel(alt)} (${(alt.distanceM / 1000).toFixed(1)} km away)` : undefined,
-    cctvCount: i.roads?.cameras ?? 0,
+    cctvCount: i.roads ? i.roads.cameras : Number.NaN,
     opticalSensorHealth: Math.round((sources.filter(Boolean).length / sources.length) * 100),
     telemetryLatencyMs: Math.round(i.lookupMs),
     recommendations,
