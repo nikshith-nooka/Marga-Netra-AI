@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { describeWeather, overpassQuery, parseMaxspeed, parseOverpass } from '../src/services/placeData';
+import { describe, expect, it, vi } from 'vitest';
+import { fetchRoads, describeWeather, overpassQuery, parseMaxspeed, parseOverpass } from '../src/services/placeData';
 
 describe('place data', () => {
   it('reads OSM speed limits', () => {
@@ -41,5 +41,19 @@ describe('place data', () => {
 
   it('copes with an empty answer', () => {
     expect(parseOverpass({}, 0, 0)).toEqual({ roads: [], cameras: 0 });
+  });
+});
+
+describe('road lookup', () => {
+  it('tries the second public server when the first is full', async () => {
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', async (u: string) => {
+      urls.push(String(u));
+      return urls.length === 1 ? new Response('busy', { status: 502 }) : Response.json({ elements: [] });
+    });
+    const r = await fetchRoads(51.5, -0.12);
+    vi.unstubAllGlobals();
+    expect(urls).toHaveLength(2);
+    expect(r.roads).toEqual([]);
   });
 });
