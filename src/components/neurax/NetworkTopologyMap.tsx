@@ -125,7 +125,7 @@ export const NetworkTopologyMap: React.FC<NetworkTopologyMapProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Interactive spatial digital twin, real-time vehicle flow vectors, volumetric bottleneck extrusion & shockwave simulations.
+                A 3D view of the demo city: moving dots show flow, tall blocks show slow roads. The traffic is simulated.
               </p>
             </div>
           </div>
