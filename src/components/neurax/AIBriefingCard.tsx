@@ -336,7 +336,7 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
               <span>NeuraX Dispatch Briefing</span>
               <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                 <Radio className="w-2.5 h-2.5 animate-pulse text-emerald-600" />
-                Live Tactical
+                Demo Cases
               </span>
             </h3>
             <p className="text-xs text-slate-500">
@@ -659,7 +659,7 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
             </div>
             <div className="overflow-hidden">
               <div className="text-[10px] uppercase tracking-wider font-bold text-blue-200 flex items-center gap-1.5">
-                <span>Broadcasting Tactical Radio Dispatch</span>
+                <span>Reading the briefing aloud</span>
                 <span>•</span>
                 <span>Case {currentCase.case_number} ({currentCase.short_title})</span>
                 <span>•</span>
@@ -743,7 +743,7 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
                       </span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
                         <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                        {briefing.recommendation.feasibility_score}% Feasibility Score
+                        {briefing.recommendation.feasibility_score}% Feasibility (example)
                       </span>
                       <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                         {briefing.recommendation.strategy_type.replace('_', ' ')}
@@ -764,13 +764,13 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
                     </div>
                     <button
                       onClick={() => {
-                        setDeployToast(`Dispatched: ${briefing.recommendation?.strategy_name} activated on corridor ATCS & Field Units.`);
+                        setDeployToast(`Practice run: ${briefing.recommendation?.strategy_name}. Nothing was sent to real signals or crews.`);
                         setTimeout(() => setDeployToast(null), 3500);
                       }}
                       className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors"
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>Deploy Directive</span>
+                      <span>Practice Deploy</span>
                     </button>
                   </div>
                 </div>
