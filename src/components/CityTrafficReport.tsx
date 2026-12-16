@@ -21,7 +21,7 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-5 rounded-2xl border border-blue-100/80 flex items-center justify-between">
         <div>
           <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest block">
-            Metro Traffic Twin
+            Typical City Traffic
           </span>
           <h3 className="text-xl font-black text-slate-900">{snapshot.cityName}</h3>
           {snapshot.country && (
@@ -30,7 +30,7 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
         </div>
         <div className="text-right">
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">
-            Congestion Index
+            Congestion Estimate
           </span>
           <span className="text-2xl font-black text-red-600">
             {snapshot.congestionIndex}%
@@ -43,7 +43,7 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
         <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
           <div className="flex items-center gap-2 text-slate-500 text-xs font-bold mb-1">
             <Gauge className="w-4 h-4 text-blue-600" />
-            <span>Metro Average Speed</span>
+            <span>Typical Main Road Speed</span>
           </div>
           <p className="text-sm font-black text-slate-900">{snapshot.avgSpeedKmh} km/h</p>
         </div>
@@ -51,9 +51,9 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
         <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
           <div className="flex items-center gap-2 text-slate-500 text-xs font-bold mb-1">
             <AlertTriangle className="w-4 h-4 text-amber-600" />
-            <span>Active Alerts</span>
+            <span>Your Reports Nearby</span>
           </div>
-          <p className="text-sm font-black text-slate-900">{snapshot.activeAlertsCount} Chokepoints</p>
+          <p className="text-sm font-black text-slate-900">{snapshot.activeAlertsCount}</p>
         </div>
       </div>
 
@@ -61,7 +61,7 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
       <div className="space-y-2">
         <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
           <TrendingUp className="w-3.5 h-3.5 text-blue-600" />
-          Flow Telemetry Overview
+          Summary
         </h4>
         <p className="text-sm text-slate-600 font-medium leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-100">
           {snapshot.summary}
@@ -72,7 +72,7 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
       {snapshot.keyCorridors && snapshot.keyCorridors.length > 0 && (
         <div className="space-y-3">
           <h4 className="text-xs font-black uppercase tracking-wider text-slate-400">
-            Primary Expressways & Corridors
+            Main Roads
           </h4>
           <div className="space-y-2">
             {snapshot.keyCorridors.map((corridor, i) => (
@@ -87,9 +87,9 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
                 <div className="flex items-center gap-2">
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] ${
-                      corridor.status.includes('Heavy') || corridor.status.includes('Gridlock')
+                      /heavy/i.test(corridor.status) || corridor.status.includes('Gridlock')
                         ? 'bg-red-100 text-red-700'
-                        : corridor.status.includes('Slow')
+                        : /slow/i.test(corridor.status)
                         ? 'bg-amber-100 text-amber-700'
                         : 'bg-emerald-100 text-emerald-700'
                     }`}
@@ -109,7 +109,7 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
         <div className="space-y-2.5">
           <h4 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-rose-500" />
-            Active Priority Incidents
+            Your Recent Reports
           </h4>
           <div className="space-y-2">
             {snapshot.recentIncidents.map((inc) => (
