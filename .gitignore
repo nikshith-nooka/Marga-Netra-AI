@@ -5,4 +5,13 @@ coverage/
 .DS_Store
 *.log
 .env*
-!.env.example
+
+# ML: raw downloads, the Python cache and full metric dumps stay local.
+# The small trained file is committed as src/data/forecastModel.json.
+ml/data/
+ml/reports/
+ml/.venv/
+__pycache__/
+
+# Archify working files; the exported diagram is docs/architecture.svg
+.archify/
