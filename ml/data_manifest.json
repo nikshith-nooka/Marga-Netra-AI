@@ -1,0 +1,80 @@
+{
+  "retrieved_utc": "2026-12-15T18:07:30+00:00",
+  "licence": {
+    "speeds, links, crashes": "NYC Open Data Terms of Use (free to use; source: NYC OpenData, NYC DOT, NYPD)",
+    "weather": "Open-Meteo, CC BY 4.0 (weather data by Open-Meteo.com)"
+  },
+  "files": [
+    {
+      "path": "ml/data/raw/links.csv",
+      "rows": 30,
+      "bytes": 2297,
+      "sha256": "07fea38a79ac95227cf16c5c2c2804637b92180bee2a91a91ffc76124b1e6392",
+      "source": "https://data.cityofnewyork.us/resource/i4gi-tjb9.csv",
+      "query": {
+        "$select": "link_id,link_name,borough,count(*) AS n",
+        "$where": "data_as_of >= '2026-10-01T00:00:00' AND data_as_of < '2026-12-12T00:00:00'",
+        "$group": "link_id,link_name,borough",
+        "$order": "n DESC, link_id",
+        "$limit": 30
+      }
+    },
+    {
+      "path": "ml/data/raw/link_points.csv",
+      "rows": 5000,
+      "bytes": 1150042,
+      "sha256": "7cf16b20640a010dacefbcf64a5c75a443b40b432c41807cb1964f68679d7cf8",
+      "source": "https://data.cityofnewyork.us/resource/i4gi-tjb9.csv",
+      "query": {
+        "$select": "link_id,link_points",
+        "$where": "link_id IN ('4616253','4616255','4616259','4616267','4616272','4616276','4616298','4616299','4616300','4616309','4616310','4616328','4616329','4616339','4616340','4616342','4616346','4616352','4616353','4616354','4616355','4616357','4616364','4456452','4616192','4616193','4616194','4616195','4616196','4616197')",
+        "$order": "data_as_of DESC",
+        "$limit": 5000
+      }
+    },
+    {
+      "path": "ml/data/raw/speeds.csv",
+      "rows": 2795810,
+      "bytes": 135985596,
+      "sha256": "8aba9ba171bd0391d4c3bc69ba337236111659fb41605d6bd16dd7a1e42259f7",
+      "source": "https://data.cityofnewyork.us/resource/i4gi-tjb9.csv",
+      "query": {
+        "$select": "link_id,speed,travel_time,data_as_of",
+        "$where": "link_id = '<each link in links.csv>' AND data_as_of >= '<month start>' AND data_as_of < '<next month>'",
+        "$order": "data_as_of",
+        "range": [
+          "2026-01-01T00:00:00",
+          "2026-12-12T00:00:00"
+        ]
+      }
+    },
+    {
+      "path": "ml/data/raw/crashes.csv",
+      "rows": 79280,
+      "bytes": 8105616,
+      "sha256": "f32cc1dc662a88fb041f4c2506b8f377b3615b536a4ca4096bbbc48b74a15aa8",
+      "source": "https://data.cityofnewyork.us/resource/h9gi-nx95.csv",
+      "query": {
+        "$select": "collision_id,crash_date,crash_time,latitude,longitude,on_street_name",
+        "$where": "crash_date >= '2026-01-01T00:00:00' AND crash_date < '2026-12-12T00:00:00' AND latitude IS NOT NULL",
+        "$order": "collision_id"
+      }
+    },
+    {
+      "path": "ml/data/raw/weather.csv",
+      "rows": 8280,
+      "bytes": 182188,
+      "sha256": "aa32ade3ab4c314d49fd9c6c95c83886bbdcaac0f7266f6546bd3eefb9e568ed",
+      "source": "https://archive-api.open-meteo.com/v1/archive",
+      "query": {
+        "latitude": 40.71,
+        "longitude": -73.94,
+        "start_date": "2026-01-01",
+        "end_date": "2026-12-11",
+        "hourly": "precipitation",
+        "timezone": "America/New_York",
+        "format": "csv"
+      }
+    }
+  ]
+}
