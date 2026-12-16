@@ -30,7 +30,7 @@ export const CriticalAlertsCard: React.FC<CriticalAlertsCardProps> = ({
   return (
     <div
       id="critical-alerts-card"
-      className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between"
+      className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col"
     >
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2">
@@ -39,7 +39,7 @@ export const CriticalAlertsCard: React.FC<CriticalAlertsCardProps> = ({
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
-              <span>Active Critical Incidents & Bottlenecks</span>
+              <span>Demo Incidents & Bottlenecks</span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
                 {criticalSegments.length} Active
               </span>
