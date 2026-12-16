@@ -33,6 +33,7 @@ import {
   Box
 } from 'lucide-react';
 import { neuraxEngine } from '../../services/neuraxService';
+import { FORECAST } from '../../services/forecastModel';
 import type { RoadSegment, TrafficRegime } from '../../types/neurax';
 
 import { KPIRibbon } from './KPIRibbon';
@@ -126,14 +127,14 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
 
   const navItems = [
     { id: 'overview', label: 'Command Center', icon: LayoutDashboard },
-    { id: 'trained-models', label: 'Trained Models & Benchmarks', icon: Cpu, badge: 'Pre-Trained' },
+    { id: 'trained-models', label: 'How Forecasts Work', icon: Cpu, badge: 'Tested' },
     { id: 'roads', label: '436 Roads Directory', icon: Route, badge: '436' },
     { id: 'topology', label: '3D Spatial Topology', icon: Box, badge: '3D Scope' },
     { id: 'forecast', label: 'Traffic Predictor', icon: TrendingUp },
     { id: 'spillback', label: 'Spillback Engine', icon: Layers, alert: criticalSegments.length },
     { id: 'diversion', label: 'Diversion Planning', icon: GitFork },
     { id: 'emergency', label: 'Green Wave Corridor', icon: HeartPulse, priority: true },
-    { id: 'infrastructure', label: 'Infra Planner (BPR)', icon: Building2, badge: '90' },
+    { id: 'infrastructure', label: 'Infrastructure Planner', icon: Building2, badge: '90' },
     { id: 'resilience', label: 'Resilience Simulator', icon: ShieldAlert },
     { id: 'weekly', label: 'Weekly Patterns', icon: Calendar }
   ];
@@ -162,7 +163,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
                 </span>
               </div>
               <div className="text-[11px] text-slate-400">
-                Connected to MargaNetra Integrated Traffic OS
+                Demo city network · sample data, not live
               </div>
             </div>
           </div>
@@ -205,10 +206,10 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
             <div className="px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 font-medium text-xs flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-indigo-400" />
               <span>
-                {activeTab === 'infrastructure' && 'Strategic Capital Project Horizon (2026–2030) • BPR Model'}
-                {activeTab === 'trained-models' && 'Offline Neural Benchmark Evaluation • 2.6M Sensor Records'}
-                {activeTab === 'weekly' && 'City-Wide 7-Day Macro Profile & Peak Demand Analysis'}
-                {activeTab === 'resilience' && 'Critical Corridor Stress-Testing & Network Resilience Engine'}
+                {activeTab === 'infrastructure' && 'Road upgrade ideas ranked by time saved for the cost'}
+                {activeTab === 'trained-models' && `Tested on real NYC road speeds · ${FORECAST.data.rows.toLocaleString()} readings`}
+                {activeTab === 'weekly' && 'How traffic changes across the week'}
+                {activeTab === 'resilience' && 'What happens if a key road closes'}
               </span>
             </div>
           </div>
@@ -220,7 +221,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
             <button
               id="btn-switch-cctv"
               onClick={onSwitchToCCTV}
-              title="Switch to live optical highway video stream with AI detection"
+              title="Back to the highway video"
               className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-colors"
             >
               <Video className="w-3.5 h-3.5 text-blue-400" />
@@ -232,7 +233,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
             <button
               id="btn-switch-radar"
               onClick={onSwitchToRadar}
-              title="Switch to Google Maps radar view"
+              title="Open the Live Radar map"
               className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-colors"
             >
               <Radar className="w-3.5 h-3.5 text-emerald-400" />
@@ -244,7 +245,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
             <button
               id="btn-switch-globe"
               onClick={onSwitchToGlobe}
-              title="Switch to 3D Earth Globe view"
+              title="Open the 3D globe"
               className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition-colors"
             >
               <Globe className="w-3.5 h-3.5 text-cyan-400" />
@@ -268,7 +269,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
             <button
               id="btn-logout"
               onClick={onLogout}
-              title="Sign out of Officer Portal"
+              title="Sign out"
               className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/40 text-slate-400 hover:text-rose-300 border border-slate-700 transition-colors ml-1"
             >
               <LogOut className="w-4 h-4" />
@@ -289,7 +290,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
         >
           <div className="p-3 space-y-1 overflow-y-auto flex-1 min-h-0">
             <div className="px-3 py-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              Intelligence Modules
+              Tools
             </div>
 
             {navItems.map((item) => {
