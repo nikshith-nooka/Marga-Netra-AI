@@ -11,6 +11,7 @@ export default defineConfig(() => {
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },
+    worker: { format: 'es' as const },
     test: {
       environment: 'node',
       include: ['tests/**/*.test.ts'],
