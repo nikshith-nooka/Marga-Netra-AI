@@ -664,7 +664,7 @@ export const Network3DDigitalTwin: React.FC<Network3DDigitalTwinProps> = ({
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-white tracking-wide">3D Digital Twin Spatial Scope</span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 animate-pulse">
-                WebGL 2.0 Real-Time
+                Animated demo
               </span>
             </div>
             <div className="text-[11px] text-slate-400 flex items-center gap-2">
