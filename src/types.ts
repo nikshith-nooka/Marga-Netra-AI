@@ -33,34 +33,3 @@ export interface CityPreset {
   lng: number;
   zoom: number;
 }
-
-export interface Facility {
-  name: string;
-  type: 'Hospital' | 'Clinic' | 'Emergency' | 'Pharmacy' | string;
-  lat: number;
-  lng: number;
-  distance?: string;
-  address?: string;
-}
-
-export interface LocationAnalysisResult {
-  locationName?: string;
-  summary: string;
-  safetyScore?: number;
-  trafficStatus?: string;
-  facilities?: Facility[];
-  environmentalFactors?: string[];
-  keyRisks?: string[];
-  recommendations?: string[];
-}
-
-export interface CityHealthSnapshot {
-  cityName: string;
-  country: string;
-  overallScore: number;
-  airQuality: string;
-  trafficCongestion: string;
-  emergencyReadiness: string;
-  summary: string;
-  keyInsights: string[];
-}
