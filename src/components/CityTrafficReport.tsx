@@ -136,6 +136,12 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
           </div>
         </div>
       )}
+      {/* Credits the data licences ask for */}
+      <p className="text-[10px] text-slate-500">
+        Roads and place names: ©{' '}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">OpenStreetMap contributors</a>. Weather:{' '}
+        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">Open-Meteo.com</a> (CC BY 4.0).
+      </p>
     </div>
   );
 };
