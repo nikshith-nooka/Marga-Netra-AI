@@ -9,6 +9,11 @@ export default {
     const url = new URL(request.url);
     // The old hyphenated address keeps working, but sends people to the one address.
     if (url.hostname === 'marga-netra.nikshith.cv') return Response.redirect(`https://marganetra.nikshith.cv${url.pathname}${url.search}`, 301);
+    // The Worker runs first (so the redirect above covers every path); files that exist are served as they are.
+    if (!BIG[url.pathname] && !url.pathname.startsWith('/api/')) {
+      const file = await env.ASSETS.fetch(request);
+      if (file.status !== 404) return file;
+    }
     const big = BIG[url.pathname];
     if (big) {
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405 });

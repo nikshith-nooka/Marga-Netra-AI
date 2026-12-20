@@ -85,6 +85,6 @@ writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
   // route is what sends the host to this Worker.
   // marganetra.nikshith.cv already has its own DNS record (from the first version), so it uses a route only.
   routes: [{ pattern: `${HOSTS[0]}/*`, zone_name: DOMAIN }, { pattern: HOSTS[1], custom_domain: true }, { pattern: `${HOSTS[1]}/*`, zone_name: DOMAIN }],
-  assets: { directory: './public', binding: 'ASSETS', not_found_handling: 'none', run_worker_first: ['/api/*', ...Object.keys(big)] },
+  assets: { directory: './public', binding: 'ASSETS', not_found_handling: 'none', run_worker_first: true },
 }, null, 2));
 console.log(`.cloudflare/ is ready for ${HOSTS.join(' and ')}. Split files: ${Object.keys(big).join(', ') || 'none'}`);
