@@ -4,13 +4,30 @@ import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeF
 import { createHash } from 'node:crypto';
 import { extname, join, relative, resolve } from 'node:path';
 
-const NAME = 'marganetra';
+const NAME = 'marga-netra';
 const DOMAIN = 'nikshith.cv';
 const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Strict-Transport-Security': 'max-age=31536000',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'SAMEORIGIN',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  // The app only talks to this site and the public, keyless services it names in the README (Privacy).
+  // blob: is how the map starts its worker; inline styles come from React and the map.
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self'",
+    "worker-src 'self' blob:",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://tiles.openfreemap.org https://tiles.maps.eox.at",
+    "font-src 'self' data: https://tiles.openfreemap.org",
+    "connect-src 'self' data: blob: https://tiles.openfreemap.org https://tiles.maps.eox.at https://data.cityofnewyork.us https://api.open-meteo.com https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems",
+    "media-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join('; '),
 };
 
 const root = resolve(import.meta.dirname, '..');
@@ -53,6 +70,7 @@ writeFileSync(join(site, '_headers'), `/*\n  Cache-Control: ${REVALIDATE}, no-tr
 writeFileSync(join(out, 'big.json'), JSON.stringify(big));
 writeFileSync(join(out, 'headers.json'), JSON.stringify(headers));
 cpSync(join(import.meta.dirname, 'worker.js'), join(out, 'worker.js'));
+cpSync(join(import.meta.dirname, 'routes.js'), join(out, 'routes.js'));
 writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
   name: `nikshith-${NAME}`,
   main: 'worker.js',
@@ -60,7 +78,8 @@ writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
   workers_dev: true,
   preview_urls: false,
   send_metrics: false,
-  routes: [{ pattern: `${NAME}.${DOMAIN}/*`, zone_name: DOMAIN }],
+  // A Workers custom domain: Cloudflare adds the DNS record for it.
+  routes: [{ pattern: `${NAME}.${DOMAIN}`, custom_domain: true }],
   assets: { directory: './public', binding: 'ASSETS', not_found_handling: 'none', run_worker_first: ['/api/*', ...Object.keys(big)] },
 }, null, 2));
 console.log(`.cloudflare/ is ready for ${NAME}.${DOMAIN}. Split files: ${Object.keys(big).join(', ') || 'none'}`);

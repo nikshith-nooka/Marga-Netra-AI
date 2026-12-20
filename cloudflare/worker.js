@@ -2,6 +2,7 @@
 // (BIG lists them) and this joins the parts again when one is requested.
 import BIG from './big.json';
 import HEADERS from './headers.json';
+import { isAppPath } from './routes.js';
 
 export default {
   async fetch(request, env) {
@@ -28,8 +29,14 @@ export default {
     }
     if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404, headers: HEADERS });
     // Only paths with no file get here. A missing file must be a 404 (the service worker would keep the app's page as that
-    // file); anything else is a screen of the app.
+    // file); anything else is a screen of the app or the not-found page.
     if (/\.[^/]*$/.test(url.pathname)) return new Response('Not found', { status: 404, headers: HEADERS });
-    return env.ASSETS.fetch(new Request(new URL('/', url), request));
+    const app = await env.ASSETS.fetch(new Request(new URL('/', url), request));
+    if (isAppPath(url.pathname)) return app;
+    // An unknown address (including /admin and /login: there are no accounts): the app's page, which shows
+    // "nothing on this page", with a real 404 status. no-transform keeps Cloudflare from adding its analytics script.
+    const notFound = new Headers(app.headers);
+    notFound.set('Cache-Control', 'no-store, no-transform');
+    return new Response(app.body, { status: 404, headers: notFound });
   },
 };
