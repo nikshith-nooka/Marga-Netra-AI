@@ -2,7 +2,7 @@
 
 A traffic decision-support demo that runs in your browser. It shows a street map with traffic alerts you can add to, a 3D globe that tells you how busy a place usually is at this hour, a **graph neural network** that forecasts speeds at 325 Bay Area freeway sensors, and a control-room dashboard for practising on a demo city.
 
-It is for learning and for trying out traffic planning ideas. It needs no account, no API key and no server of its own. Built for Neurax Hackathon 3.0, AI in Smart Cities. The live site is https://marga-netra.nikshith.cv.
+It is for learning and for trying out traffic planning ideas. It needs no account, no API key and no server of its own. Built for Neurax Hackathon 3.0, AI in Smart Cities. The live site is https://marganetra.nikshith.cv.
 
 ![Live Radar over New York with the satellite map](docs/screenshots/live-radar-satellite.jpg)
 

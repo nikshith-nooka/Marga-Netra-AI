@@ -7,6 +7,8 @@ import { isAppPath } from './routes.js';
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // The old hyphenated address keeps working, but sends people to the one address.
+    if (url.hostname === 'marga-netra.nikshith.cv') return Response.redirect(`https://marganetra.nikshith.cv${url.pathname}${url.search}`, 301);
     const big = BIG[url.pathname];
     if (big) {
       if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405 });

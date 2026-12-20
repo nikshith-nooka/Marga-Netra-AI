@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { PATHS, pageOf, titleOf, descriptionOf } from '../src/pages';
 import { APP_PATHS, isAppPath } from '../cloudflare/routes.js';
 
-const sitemap = [...readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8').matchAll(/<loc>https:\/\/marga-netra\.nikshith\.cv([^<]*)<\/loc>/g)].map((m) => m[1]);
+const sitemap = [...readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8').matchAll(/<loc>https:\/\/marganetra\.nikshith\.cv([^<]*)<\/loc>/g)].map((m) => m[1]);
 
 describe('routes', () => {
   it('the app, the Worker and the sitemap list the same screens', () => {
@@ -12,7 +12,7 @@ describe('routes', () => {
     expect([...sitemap].sort()).toEqual(app);
   });
   it('robots.txt points at the sitemap', () => {
-    expect(readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')).toContain('Sitemap: https://marga-netra.nikshith.cv/sitemap.xml');
+    expect(readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')).toContain('Sitemap: https://marganetra.nikshith.cv/sitemap.xml');
   });
   it('anything else is not a screen: no admin, no login, no API', () => {
     for (const path of ['/admin', '/login', '/signup', '/profile', '/no-such-page', '/api/x', '/missing.js', '/dashboard/nope', '/about/x']) {

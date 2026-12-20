@@ -64,3 +64,7 @@ page that counts, downloads and deletes everything.
    shapes, source labels on every result, errors with icon and words.
 4. Unit tests (routes, contrast, model parity, about numbers) and Playwright e2e with retries 0, in CI on main.
 5. Deploy as `nikshith-marga-netra` on `marga-netra.nikshith.cv` (Workers custom domain), verify live.
+
+## 2026-12-20: one address
+
+marganetra.nikshith.cv is the address (owner decision, matching the other apps). This Worker now serves it, and answers marga-netra.nikshith.cv with a 301 to the same path there. The old Worker `nikshith-marganetra` is retired once this is verified live.

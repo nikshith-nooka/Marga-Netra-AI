@@ -6,6 +6,8 @@ import { extname, join, relative, resolve } from 'node:path';
 
 const NAME = 'marga-netra';
 const DOMAIN = 'nikshith.cv';
+// marganetra.nikshith.cv is the address; the Worker also answers the hyphenated one and sends it there (301).
+const HOSTS = [`marganetra.${DOMAIN}`, `marga-netra.${DOMAIN}`];
 const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Strict-Transport-Security': 'max-age=31536000',
@@ -81,7 +83,7 @@ writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
   // A Workers custom domain (Cloudflare adds its DNS record), plus a route for the same host: the zone has a
   // wildcard route *.nikshith.cv/* for the portfolio, and a route beats a custom domain, so this more specific
   // route is what sends the host to this Worker.
-  routes: [{ pattern: `${NAME}.${DOMAIN}`, custom_domain: true }, { pattern: `${NAME}.${DOMAIN}/*`, zone_name: DOMAIN }],
+  routes: HOSTS.flatMap((h) => [{ pattern: h, custom_domain: true }, { pattern: `${h}/*`, zone_name: DOMAIN }]),
   assets: { directory: './public', binding: 'ASSETS', not_found_handling: 'none', run_worker_first: ['/api/*', ...Object.keys(big)] },
 }, null, 2));
-console.log(`.cloudflare/ is ready for ${NAME}.${DOMAIN}. Split files: ${Object.keys(big).join(', ') || 'none'}`);
+console.log(`.cloudflare/ is ready for ${HOSTS.join(' and ')}. Split files: ${Object.keys(big).join(', ') || 'none'}`);

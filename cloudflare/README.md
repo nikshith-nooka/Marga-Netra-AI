@@ -1,6 +1,6 @@
 # Publishing to Cloudflare
 
-The live site is https://marga-netra.nikshith.cv, a Cloudflare Workers static site named `nikshith-marga-netra`.
+The live site is https://marganetra.nikshith.cv, a Cloudflare Workers static site named `nikshith-marga-netra`.
 (The older `nikshith-marganetra` Worker on marganetra.nikshith.cv was left in place.)
 
 ```bash
@@ -19,6 +19,6 @@ To look before publishing, run `npm run build`, `node cloudflare/prepare.mjs`, t
 | `worker.js` | Joins the split files again when a browser asks for one. A screen listed in `routes.js` gets the app; any other address (also /admin, /login) gets the app's not-found page with status 404; `/api/*` and missing files get a plain 404. Everything else is a plain file |
 | `routes.js` | The app's addresses, the same list as `src/pages.ts` and `public/sitemap.xml` (checked by `tests/routes.test.ts`) |
 
-**Domain:** a Workers custom domain, `marga-netra.nikshith.cv` (`custom_domain: true` in the generated wrangler.json): Cloudflare creates its DNS record. A route `marga-netra.nikshith.cv/*` is added too, because the zone's wildcard route `*.nikshith.cv/*` (the portfolio) would otherwise answer for this host.
+**Domain:** Workers custom domains for `marganetra.nikshith.cv` (the address) and `marga-netra.nikshith.cv` (`custom_domain: true` in the generated wrangler.json; Cloudflare creates the DNS records). The Worker answers `marga-netra.nikshith.cv` with a 301 to the same path on `marganetra.nikshith.cv`. A route `<host>/*` is added for each, because the zone's wildcard route `*.nikshith.cv/*` (the portfolio) would otherwise answer for them.
 
 **Undo a bad release:** `npx wrangler@4 rollback --name nikshith-marga-netra`.
