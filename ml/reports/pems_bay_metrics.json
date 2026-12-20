@@ -1,0 +1,121 @@
+{
+ "dataset": {
+  "name": "PEMS-BAY",
+  "source": "https://doi.org/10.5281/zenodo.4264005",
+  "licence": "CC BY 4.0 (as published on Zenodo record 4264005, uploaded by Semin Kwak, EPFL). Original readings: Caltrans PeMS, prepared by Li et al. (DCRNN, ICLR 2018).",
+  "sensors": 325,
+  "steps": 52116,
+  "step_minutes": 5,
+  "from": "2017-01-01 00:00:00",
+  "to": "2017-06-30 23:55:00",
+  "unit": "mph",
+  "split": {
+   "train": [
+    "2017-01-01 00:00:00",
+    "2017-05-07 17:00:00"
+   ],
+   "val": [
+    "2017-05-07 17:05:00",
+    "2017-05-25 19:15:00"
+   ],
+   "test": [
+    "2017-05-25 19:20:00",
+    "2017-06-30 23:55:00"
+   ]
+  },
+  "test_windows": 10401
+ },
+ "model": {
+  "type": "graph neural network (2 graph layers)",
+  "weights": 17731,
+  "hidden": 64,
+  "window_steps": 12,
+  "neighbours": 8,
+  "graph": "8 nearest sensors by straight-line distance, Gaussian kernel (sigma 0.62 km), rows normalised",
+  "loss": "mean absolute error",
+  "epochs": 8,
+  "seed": 0,
+  "train_seconds": 245,
+  "device": "CPU",
+  "val_mae_by_epoch": {
+   "graph_network": [
+    2.1115,
+    2.0608,
+    2.055,
+    2.0378,
+    2.0252,
+    2.0308,
+    2.0235,
+    2.0154
+   ],
+   "no_graph": [
+    2.1006,
+    2.0912,
+    2.0858,
+    2.0546,
+    2.0439,
+    2.048,
+    2.0409,
+    2.0412
+   ]
+  }
+ },
+ "test": {
+  "graph_network": {
+   "15min": {
+    "mae_mph": 1.398,
+    "rmse_mph": 2.996
+   },
+   "30min": {
+    "mae_mph": 1.839,
+    "rmse_mph": 4.183
+   },
+   "60min": {
+    "mae_mph": 2.36,
+    "rmse_mph": 5.37
+   }
+  },
+  "no_graph": {
+   "15min": {
+    "mae_mph": 1.405,
+    "rmse_mph": 3.036
+   },
+   "30min": {
+    "mae_mph": 1.857,
+    "rmse_mph": 4.229
+   },
+   "60min": {
+    "mae_mph": 2.382,
+    "rmse_mph": 5.408
+   }
+  },
+  "last_value": {
+   "15min": {
+    "mae_mph": 1.588,
+    "rmse_mph": 3.372
+   },
+   "30min": {
+    "mae_mph": 2.167,
+    "rmse_mph": 4.926
+   },
+   "60min": {
+    "mae_mph": 3.031,
+    "rmse_mph": 6.955
+   }
+  },
+  "historical_average": {
+   "15min": {
+    "mae_mph": 2.692,
+    "rmse_mph": 5.39
+   },
+   "30min": {
+    "mae_mph": 2.692,
+    "rmse_mph": 5.39
+   },
+   "60min": {
+    "mae_mph": 2.692,
+    "rmse_mph": 5.389
+   }
+  }
+ }
+}

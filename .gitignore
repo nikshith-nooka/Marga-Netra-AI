@@ -7,12 +7,16 @@ coverage/
 .env*
 
 # ML: raw downloads, the Python cache and full metric dumps stay local.
-# The small trained file is committed as src/data/forecastModel.json.
+# Committed: src/data/forecastModel.json (NYC forecast), public/models/pems-bay-gnn.json (graph network)
+# and ml/reports/pems_bay_metrics.json (its test metrics).
 ml/data/
-ml/reports/
+ml/reports/*
+!ml/reports/pems_bay_metrics.json
 ml/.venv/
 __pycache__/
 
 # Archify working files; the exported diagram is docs/architecture.svg
 .archify/
 .cloudflare/
+test-results/
+playwright-report/
