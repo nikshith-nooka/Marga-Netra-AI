@@ -191,7 +191,7 @@ export const WeeklyView: React.FC = () => {
                   fontSize: '12px'
                 }}
               />
-              <Bar dataKey="congestion" fill="#4f46e5" radius={[4, 4, 0, 0]} name="Congestion (%)" />
+              <Bar dataKey="congestion" fill="#9A5B00" radius={[4, 4, 0, 0]} name="Congestion (%)" />
               <Bar dataKey="avg_speed" fill="#10b981" radius={[4, 4, 0, 0]} name="Speed (km/h)" />
             </BarChart>
           </ResponsiveContainer>

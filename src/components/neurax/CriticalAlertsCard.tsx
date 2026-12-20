@@ -40,7 +40,7 @@ export const CriticalAlertsCard: React.FC<CriticalAlertsCardProps> = ({
           <div>
             <h3 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
               <span>Demo Incidents & Bottlenecks</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
                 {criticalSegments.length} Active
               </span>
             </h3>
@@ -63,7 +63,7 @@ export const CriticalAlertsCard: React.FC<CriticalAlertsCardProps> = ({
                     {seg.segment_id}
                   </span>
                   <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                    className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${
                       isCritical
                         ? 'bg-rose-50 text-rose-700 border-rose-200'
                         : 'bg-amber-50 text-amber-700 border-amber-200'

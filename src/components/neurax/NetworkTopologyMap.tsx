@@ -120,7 +120,7 @@ export const NetworkTopologyMap: React.FC<NetworkTopologyMapProps> = ({
                 <h3 className="text-sm font-black text-white tracking-wide">
                   Metropolitan Highway Digital Twin ({nodes.length} Junctions, {segments.length} Corridors)
                 </h3>
-                <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 uppercase tracking-wider">
+                <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 uppercase tracking-wider">
                   {viewMode === '3d-twin' ? '3D Spatial Scope Active' : viewMode === 'gis-map' ? 'GIS Map Architecture Active' : '2D Matrix Active'}
                 </span>
               </div>
@@ -369,7 +369,7 @@ export const NetworkTopologyMap: React.FC<NetworkTopologyMapProps> = ({
                           {seg.segment_id}
                         </span>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
                             seg.ai_risk_level === 'CRITICAL'
                               ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
                               : seg.ai_risk_level === 'ELEVATED'

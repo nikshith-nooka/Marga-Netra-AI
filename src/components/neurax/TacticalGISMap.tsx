@@ -33,9 +33,9 @@ interface TacticalGISMapProps {
 // Major Hyderabad Architectural & Transportation Landmarks
 const HYDERABAD_ZONES = [
   { id: 'Z1', name: 'HITEC City & Cyber Towers', lat: 17.450, lon: 78.381, type: 'tech', color: '#38bdf8' },
-  { id: 'Z2', name: 'Gachibowli Financial District', lat: 17.420, lon: 78.348, type: 'financial', color: '#818cf8' },
+  { id: 'Z2', name: 'Gachibowli Financial District', lat: 17.420, lon: 78.348, type: 'financial', color: '#E0A64A' },
   { id: 'Z3', name: 'Outer Ring Road (ORR) North Arc', lat: 17.462, lon: 78.520, type: 'expressway', color: '#f59e0b' },
-  { id: 'Z4', name: 'Durgam Cheruvu Inflow Corridor', lat: 17.433, lon: 78.390, type: 'bridge', color: '#a855f7' },
+  { id: 'Z4', name: 'Durgam Cheruvu Inflow Corridor', lat: 17.433, lon: 78.390, type: 'bridge', color: '#9A5B00' },
   { id: 'Z5', name: 'Madhapur Metro Corridor', lat: 17.442, lon: 78.398, type: 'transit', color: '#10b981' },
   { id: 'Z6', name: 'Jubilee Hills Road No. 36 Ingress', lat: 17.430, lon: 78.408, type: 'arterial', color: '#fb7185' }
 ];
@@ -432,7 +432,7 @@ export const TacticalGISMap: React.FC<TacticalGISMapProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-white tracking-wide">Tactical GIS Corridor Scope</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
                 Hyderabad Metropolitan Arc
               </span>
             </div>
@@ -541,7 +541,7 @@ export const TacticalGISMap: React.FC<TacticalGISMapProps> = ({
                     {seg.segment_id}
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md border ${
                       seg.ai_risk_level === 'CRITICAL'
                         ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                         : seg.ai_risk_level === 'ELEVATED'

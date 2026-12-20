@@ -302,7 +302,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
             </button>
             <div className="flex items-center justify-between gap-2 mb-2 pr-4">
               <span
-                className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full tracking-wider ${
+                className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md tracking-wider ${
                   selectedIncident.severity === 'critical'
                     ? 'bg-rose-100 text-rose-700'
                     : selectedIncident.severity === 'moderate'

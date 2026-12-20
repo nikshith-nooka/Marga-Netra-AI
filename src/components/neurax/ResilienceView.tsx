@@ -49,7 +49,7 @@ export const ResilienceView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
             Rule-of-thumb estimate
           </span>
         </div>
@@ -144,7 +144,7 @@ export const ResilienceView: React.FC = () => {
 
                 <div className="flex items-center gap-2">
                   {simResult.single_point_of_failure && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-300">
                       Single-Point of Failure
                     </span>
                   )}

@@ -62,7 +62,7 @@ export const RoadDetailModal: React.FC<RoadDetailModalProps> = ({
                   Corridor Diagnostic Spatial Inspector
                 </h3>
                 <span
-                  className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
+                  className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-md border ${
                     isCritical
                       ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse'
                       : isElevated

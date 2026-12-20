@@ -167,8 +167,8 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
               <AreaChart data={chartData} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorSpeed" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#9A5B00" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#9A5B00" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="colorFlow" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.4} />
@@ -199,7 +199,7 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
                   <Area
                     type="monotone"
                     dataKey="speed"
-                    stroke="#4f46e5"
+                    stroke="#9A5B00"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#colorSpeed)"
@@ -314,7 +314,7 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
                 <Award className="w-4 h-4 text-amber-400" />
                 Test Results
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
+              <span className="text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
                 Real data
               </span>
             </div>

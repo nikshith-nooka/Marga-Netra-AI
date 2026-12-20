@@ -134,7 +134,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
                     <span className="text-base font-black text-white tracking-tight group-hover:text-blue-300 transition-colors">
                       MargaNetra Live Radar
                     </span>
-                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                    <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                       OPENSTREETMAP
                     </span>
@@ -175,7 +175,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
                     setCurrentCity(city);
                     setSelectedIncident(null);
                   }}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     isSelected
                       ? 'bg-blue-600 text-white shadow-md shadow-blue-500/30 ring-2 ring-blue-400/40'
                       : 'bg-white/10 hover:bg-white/20 text-slate-300 border border-white/10'
@@ -265,7 +265,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
                   Alert Log
                 </h3>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/30">
                 {filteredIncidents.length} Active
               </span>
             </div>

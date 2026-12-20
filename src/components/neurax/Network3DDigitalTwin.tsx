@@ -649,7 +649,7 @@ export const Network3DDigitalTwin: React.FC<Network3DDigitalTwinProps> = ({
   }, [showBeacons]);
 
   return (
-    <div className={`relative w-full rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl transition-all ${isFullscreen ? 'fixed inset-0 z-50 rounded-none h-screen' : 'h-[620px]'}`}>
+    <div className={`night relative w-full rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl transition-all ${isFullscreen ? 'fixed inset-0 z-50 rounded-none h-screen' : 'h-[620px]'}`}>
       {/* 3D WebGL Canvas Container */}
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
@@ -663,7 +663,7 @@ export const Network3DDigitalTwin: React.FC<Network3DDigitalTwinProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-white tracking-wide">3D Digital Twin Spatial Scope</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 animate-pulse">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 animate-pulse">
                 Animated demo
               </span>
             </div>
@@ -826,7 +826,7 @@ export const Network3DDigitalTwin: React.FC<Network3DDigitalTwinProps> = ({
                       {seg.segment_id}
                     </span>
                     <span
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md border ${
                         isCritical
                           ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                           : isElevated

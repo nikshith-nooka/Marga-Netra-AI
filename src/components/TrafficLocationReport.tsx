@@ -136,7 +136,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
             Typical Traffic Right Now
           </span>
           <span
-            className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border ${getBadgeStyle(
+            className={`px-3 py-1 rounded-md text-xs font-black uppercase tracking-wider border ${getBadgeStyle(
               result.condition
             )}`}
           >
@@ -226,7 +226,7 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
                     <p className="text-[11px] text-slate-500 font-semibold">{inc.locationName}</p>
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
                       inc.severity === 'Critical'
                         ? 'bg-red-100 text-red-700'
                         : inc.severity === 'Major'

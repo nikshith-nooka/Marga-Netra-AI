@@ -89,7 +89,7 @@ export const IncidentFilterBar: React.FC<IncidentFilterBarProps> = ({
               )}
               <span>{tab.label}</span>
               <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-black ${
+                className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono font-black ${
                   isActive ? 'bg-slate-950/25 text-slate-950' : 'bg-slate-800 text-slate-400'
                 }`}
               >

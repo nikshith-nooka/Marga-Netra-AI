@@ -127,7 +127,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
               <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
                 Active Traffic Regime Simulation
               </span>
-              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30">
+              <span className="text-[11px] px-2.5 py-0.5 rounded-md bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30">
                 {activeRegimeInfo.badge}
               </span>
             </div>
@@ -196,7 +196,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
         <div>
           <h2 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <span>436 Road Segments Intelligence & Diagnostics</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">
+            <span className="text-xs px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold border border-blue-200">
               Complete Network Graph
             </span>
           </h2>
@@ -401,7 +401,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
 
                     <td className="px-4 py-3.5">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${
                           isCrit
                             ? 'bg-rose-50 text-rose-700 border-rose-200'
                             : isElev

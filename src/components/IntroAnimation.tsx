@@ -148,7 +148,7 @@ export const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) =>
         <button
           type="button"
           onClick={handleFinish}
-          className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 hover:bg-black/85 active:scale-95 text-white text-xs font-semibold border border-white/30 transition-all cursor-pointer shadow-lg"
+          className="flex items-center gap-2 px-4 py-1.5 rounded-md bg-black/60 hover:bg-black/85 active:scale-95 text-white text-xs font-semibold border border-white/30 transition-all cursor-pointer shadow-lg"
         >
           <span>Skip Intro</span>
           <ArrowRight className="w-3.5 h-3.5 text-white" />

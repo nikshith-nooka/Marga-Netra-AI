@@ -178,12 +178,13 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
             </div>
             <div>
               <div className="text-sm font-extrabold tracking-tight flex items-center gap-2">
-                <span>Neura-X Traffic Intelligence</span>
+                <span className="hidden sm:inline">Neura-X Traffic Intelligence</span>
+                <span className="sm:hidden">Neura-X demo</span>
                 <span className="hidden sm:inline text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
                   Demo
                 </span>
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="hidden sm:block text-[11px] text-slate-400">
                 Demo city network · sample data, not live
               </div>
             </div>
@@ -217,7 +218,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
               })}
             </div>
 
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300 text-[11px]">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700 text-slate-300 text-[11px]">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-emerald-400 font-bold">{kpis.network_health_score}% Health</span>
             </div>

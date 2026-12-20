@@ -62,7 +62,7 @@ export const EmergencyView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-200 flex items-center gap-1">
+          <span className="text-xs px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 font-bold border border-rose-200 flex items-center gap-1">
             <Radio className="w-3 h-3 animate-ping text-rose-600" />
             Practice Mode
           </span>
@@ -168,7 +168,7 @@ export const EmergencyView: React.FC = () => {
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
                   {result.priority_level}
                 </span>
               </div>

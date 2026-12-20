@@ -301,7 +301,7 @@ export default function App() {
 
       {/* FLOATING TOAST NOTIFICATION */}
       {toastMessage && (
-        <div role="status" className="absolute top-24 sm:top-22 right-4 sm:right-8 z-50 flex items-center gap-2 px-4 py-2.5 bg-black/80 backdrop-blur-xl border border-snow/25 rounded-lg shadow-2xl text-xs font-bold text-snow animate-in fade-in duration-200">
+        <div role="status" className="absolute bottom-6 sm:bottom-auto sm:top-22 right-4 sm:right-8 z-50 flex items-center gap-2 px-4 py-2.5 bg-black/80 backdrop-blur-xl border border-snow/25 rounded-lg shadow-2xl text-xs font-bold text-snow animate-in fade-in duration-200">
           <Sparkles className="w-4 h-4 text-amber-400" />
           <span>{toastMessage}</span>
         </div>

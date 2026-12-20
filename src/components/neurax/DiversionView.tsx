@@ -130,11 +130,11 @@ export const DiversionView: React.FC<DiversionViewProps> = ({
                 <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-indigo-600 text-white">
                   Case {activeAlertCase.case_number}: {activeAlertCase.short_title}
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-emerald-600" />
                   {activeAlertCase.adaptive_recommendation.feasibility_score}% Feasibility (example)
                 </span>
-                <span className="text-[10px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full font-semibold">
+                <span className="text-[10px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md font-semibold">
                   ETA: {activeAlertCase.adaptive_recommendation.activation_eta}
                 </span>
               </div>
@@ -205,7 +205,7 @@ export const DiversionView: React.FC<DiversionViewProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-md border ${
                         isPrimary
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : 'bg-slate-100 text-slate-700 border-slate-200'
@@ -293,7 +293,7 @@ export const DiversionView: React.FC<DiversionViewProps> = ({
                     Junction {sig.node_id}
                   </span>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200">
+                <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200">
                   {sig.action}
                 </span>
               </div>

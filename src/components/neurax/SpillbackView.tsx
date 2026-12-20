@@ -185,7 +185,7 @@ export const SpillbackView: React.FC<SpillbackViewProps> = ({
                           {step.segment_id}
                         </span>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
                             isEpicenter
                               ? 'bg-rose-100 text-rose-800 border-rose-300'
                               : 'bg-amber-50 text-amber-800 border-amber-200'

@@ -88,7 +88,7 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] ${
+                    className={`px-2 py-0.5 rounded-md text-[10px] ${
                       /heavy/i.test(corridor.status) || corridor.status.includes('Gridlock')
                         ? 'bg-red-100 text-red-700'
                         : /slow/i.test(corridor.status)
@@ -122,7 +122,7 @@ export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black text-slate-900">{inc.type}</span>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
                       inc.severity === 'Critical'
                         ? 'bg-red-100 text-red-700'
                         : 'bg-amber-100 text-amber-700'

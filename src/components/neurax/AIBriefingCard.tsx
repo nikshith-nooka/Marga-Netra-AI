@@ -334,7 +334,7 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
           <div>
             <h3 className="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
               <span>NeuraX Dispatch Briefing</span>
-              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                 <Radio className="w-2.5 h-2.5 animate-pulse text-emerald-600" />
                 Demo Cases
               </span>
@@ -741,11 +741,11 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
                       <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-600 text-white">
                         Adaptive Tactical Intervention
                       </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
                         <ShieldCheck className="w-3 h-3 text-emerald-600" />
                         {briefing.recommendation.feasibility_score}% Feasibility (example)
                       </span>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
                         {briefing.recommendation.strategy_type.replace('_', ' ')}
                       </span>
                     </div>

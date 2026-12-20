@@ -340,7 +340,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenMap, onOpenN
             </button>
           </form>
           {searchError && (
-            <p className="absolute top-full left-6 text-xs text-red-400 mt-2 bg-black/80 px-3 py-1 rounded-full border border-red-900/30 backdrop-blur-md">
+            <p className="absolute top-full left-6 text-xs text-red-400 mt-2 bg-black/80 px-3 py-1 rounded-md border border-red-900/30 backdrop-blur-md">
               {searchError}
             </p>
           )}
@@ -364,7 +364,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenMap, onOpenN
                     });
                   }
                 }}
-                className="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md text-[11px] font-bold text-white border border-white/10 transition-all cursor-pointer whitespace-nowrap shadow-xs hover:border-white/40"
+                className="px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/30 backdrop-blur-md text-[11px] font-bold text-white border border-white/10 transition-all cursor-pointer whitespace-nowrap shadow-xs hover:border-white/40"
               >
                 {cName}
               </button>
@@ -520,9 +520,9 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenMap, onOpenN
           isPanelOpen ? 'opacity-0 translate-y-10' : 'opacity-100 translate-y-0'
         }`}
       >
-        <div className="bg-white/10 backdrop-blur-md py-3 px-8 rounded-full border border-white/10 shadow-2xl flex items-center gap-2.5">
+        <div className="bg-white/10 backdrop-blur-md py-3 px-4 sm:px-8 rounded-md w-max max-w-[92vw] border border-white/10 shadow-2xl flex items-center gap-2.5">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <p className="text-xs font-black text-white/85 uppercase tracking-[0.25em] text-center">
+          <p className="text-xs font-black text-white/85 uppercase tracking-wider text-center">
             Click the globe or a city to see typical traffic
           </p>
         </div>

@@ -43,14 +43,14 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-1.5 flex-wrap">
           <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${colors.badgeBg}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider ${colors.badgeBg}`}
           >
             <IncidentIcon type={incident.type} size={13} />
             {INCIDENT_TYPE_LABELS[incident.type]}
           </span>
 
           {incident.severity === 'critical' && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse">
               <AlertOctagon className="w-3 h-3" />
               Severe
             </span>
@@ -59,7 +59,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
           {incident.verified && (
             <span
               title="Verified by emergency dispatch or multiple drivers"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
             >
               <CheckCircle2 className="w-3 h-3" />
               Verified
