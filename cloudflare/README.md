@@ -19,6 +19,6 @@ To look before publishing, run `npm run build`, `node cloudflare/prepare.mjs`, t
 | `worker.js` | Joins the split files again when a browser asks for one. A screen listed in `routes.js` gets the app; any other address (also /admin, /login) gets the app's not-found page with status 404; `/api/*` and missing files get a plain 404. Everything else is a plain file |
 | `routes.js` | The app's addresses, the same list as `src/pages.ts` and `public/sitemap.xml` (checked by `tests/routes.test.ts`) |
 
-**Domain:** a Workers custom domain, `marga-netra.nikshith.cv` (`custom_domain: true` in the generated wrangler.json): Cloudflare creates its DNS record.
+**Domain:** a Workers custom domain, `marga-netra.nikshith.cv` (`custom_domain: true` in the generated wrangler.json): Cloudflare creates its DNS record. A route `marga-netra.nikshith.cv/*` is added too, because the zone's wildcard route `*.nikshith.cv/*` (the portfolio) would otherwise answer for this host.
 
 **Undo a bad release:** `npx wrangler@4 rollback --name nikshith-marga-netra`.

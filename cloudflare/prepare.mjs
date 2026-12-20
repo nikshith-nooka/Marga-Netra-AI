@@ -78,8 +78,10 @@ writeFileSync(join(out, 'wrangler.json'), JSON.stringify({
   workers_dev: true,
   preview_urls: false,
   send_metrics: false,
-  // A Workers custom domain: Cloudflare adds the DNS record for it.
-  routes: [{ pattern: `${NAME}.${DOMAIN}`, custom_domain: true }],
+  // A Workers custom domain (Cloudflare adds its DNS record), plus a route for the same host: the zone has a
+  // wildcard route *.nikshith.cv/* for the portfolio, and a route beats a custom domain, so this more specific
+  // route is what sends the host to this Worker.
+  routes: [{ pattern: `${NAME}.${DOMAIN}`, custom_domain: true }, { pattern: `${NAME}.${DOMAIN}/*`, zone_name: DOMAIN }],
   assets: { directory: './public', binding: 'ASSETS', not_found_handling: 'none', run_worker_first: ['/api/*', ...Object.keys(big)] },
 }, null, 2));
 console.log(`.cloudflare/ is ready for ${NAME}.${DOMAIN}. Split files: ${Object.keys(big).join(', ') || 'none'}`);
