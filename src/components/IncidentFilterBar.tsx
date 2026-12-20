@@ -80,7 +80,7 @@ export const IncidentFilterBar: React.FC<IncidentFilterBarProps> = ({
               onClick={() => onChangeFilter({ ...filter, type: tab.id })}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all ${
                 isActive
-                  ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/25 border border-amber-400'
+                  ? 'bg-amber-300 text-slate-950 shadow-lg shadow-amber-500/25 border border-amber-400'
                   : 'bg-slate-900/70 backdrop-blur-md text-slate-300 hover:text-white hover:bg-slate-800 border border-white/10'
               }`}
             >

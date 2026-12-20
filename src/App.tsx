@@ -6,9 +6,6 @@ import {
   X,
   CheckCircle2,
   Sparkles,
-  ShieldCheck,
-  Lock,
-  Mail,
   Car,
   Globe,
   Play,
@@ -19,16 +16,14 @@ import { GlobePage } from './components/GlobePage';
 import { IntroAnimation } from './components/IntroAnimation';
 import { LiveRadarPage } from './components/LiveRadarPage';
 import { NeuraXDashboard } from './components/neurax/NeuraXDashboard';
+import { BayAreaForecast } from './components/BayAreaForecast';
+import { AboutPage, DataPage, NotFoundPage, PrivacyPage } from './components/SitePages';
+import { ThemeToggle } from './components/ui';
+import { DashboardTab, descriptionOf, linkProps, navigate, pageOf, PATHS, titleOf, usePath } from './pages';
 import { INITIAL_INCIDENTS } from './mockData';
 import { TrafficIncident } from './types';
 import { addFeedback, listReports, saveReport } from './services/localStore';
 import { geocodeLocation } from './services/trafficService';
-
-interface UserProfile {
-  name: string;
-  role: string;
-  email: string;
-}
 
 const gpsText = (c: { lat: number; lng: number }) => `GPS (${c.lat.toFixed(4)}, ${c.lng.toFixed(4)})`;
 
@@ -36,10 +31,10 @@ export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [showIntro, setShowIntro] = useState<boolean>(true);
-  const [isGlobeViewOpen, setIsGlobeViewOpen] = useState(false);
-  const [isLiveRadarOpen, setIsLiveRadarOpen] = useState(false);
-  const [isNeuraXOpen, setIsNeuraXOpen] = useState(false);
+  const path = usePath();
+  const page = pageOf(path);
+  // The intro plays on the home page only, so deep links open their screen straight away.
+  const [showIntro, setShowIntro] = useState<boolean>(() => location.pathname === '/');
   const [radarCoords, setRadarCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [radarCityName, setRadarCityName] = useState<string | null>(null);
   const [incidents, setIncidents] = useState<TrafficIncident[]>(INITIAL_INCIDENTS);
@@ -55,11 +50,10 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  // Authentication state
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
+  useEffect(() => {
+    document.title = titleOf(path);
+    document.querySelector('meta[name="description"]')?.setAttribute('content', descriptionOf(path));
+  }, [path]);
 
   // Modal state for incident reporting
   const [isReportOpen, setIsReportOpen] = useState(false);
@@ -115,45 +109,6 @@ export default function App() {
     e.preventDefault();
   };
 
-  // Handle Login
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const namePart = loginEmail.split('@')[0] || 'Traffic Officer';
-    const formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
-    setCurrentUser({
-      name: formattedName,
-      role: 'Highway Patrol',
-      email: loginEmail || 'officer@marganetra.gov'
-    });
-    setIsLoginOpen(false);
-    setLoginEmail('');
-    setLoginPassword('');
-    setIsNeuraXOpen(true);
-    setIsGlobeViewOpen(false);
-    setIsLiveRadarOpen(false);
-    showToast(`Welcome back, ${formattedName}!`);
-  };
-
-  // Quick Demo Login
-  const handleDemoLogin = (role: string, name: string) => {
-    setCurrentUser({
-      name,
-      role,
-      email: `${name.toLowerCase().replace(/\s+/g, '.')}@marganetra.gov`
-    });
-    setIsLoginOpen(false);
-    setIsNeuraXOpen(true);
-    setIsGlobeViewOpen(false);
-    setIsLiveRadarOpen(false);
-    showToast(`Signed in as ${name} (${role})`);
-  };
-
-  const handleLogout = () => {
-    setCurrentUser(null);
-    setIsNeuraXOpen(false);
-    showToast('Logged out successfully.');
-  };
-
   // Handle incident report submit
   const handleReportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,7 +137,7 @@ export default function App() {
       lng: coords.lng,
       severity: reportType === 'accident' ? 'critical' : reportType === 'road_closure' ? 'moderate' : 'minor',
       reportedAt: new Date().toISOString(),
-      reportedBy: currentUser ? currentUser.name : 'You',
+      reportedBy: 'You',
       upvotes: 1,
       verified: false,
       laneBlocked: 'Reported by you',
@@ -208,7 +163,7 @@ export default function App() {
       id="marganetra-home"
       onDrop={handleDrop}
       onDragOver={handleDragOver}
-      className="relative w-screen h-screen overflow-hidden bg-slate-900 select-none font-sans"
+      className="relative w-screen h-screen overflow-hidden bg-black select-none font-sans"
     >
       {/* Hidden File Input for video selection */}
       <input
@@ -232,81 +187,41 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* VIEWPORT ROUTER: NeuraX Dashboard vs 3D Globe vs Live Radar map vs highway video */}
-      {isNeuraXOpen ? (
+      {/* SCREENS: one per address (src/pages.ts) */}
+      {page === null ? (
+        <div className="absolute inset-0 z-40 overflow-y-auto"><NotFoundPage /></div>
+      ) : page === 'about' || page === 'privacy' || page === 'data' || page === 'bay-area' ? (
+        <div className="absolute inset-0 z-40 overflow-y-auto">
+          {page === 'about' ? <AboutPage /> : page === 'privacy' ? <PrivacyPage /> : page === 'data' ? <DataPage /> : <BayAreaForecast />}
+        </div>
+      ) : page.startsWith('dashboard:') ? (
         <div className="absolute inset-0 w-full h-full z-40 bg-slate-100 flex flex-col overflow-hidden">
           <NeuraXDashboard
-            onSwitchToCCTV={() => {
-              setIsNeuraXOpen(false);
-              setIsGlobeViewOpen(false);
-              setIsLiveRadarOpen(false);
-              showToast('Back to the highway video');
-            }}
-            onSwitchToRadar={() => {
-              setIsNeuraXOpen(false);
-              setIsGlobeViewOpen(false);
-              setIsLiveRadarOpen(true);
-              showToast('Opened the Live Radar map');
-            }}
-            onSwitchToGlobe={() => {
-              setIsNeuraXOpen(false);
-              setIsLiveRadarOpen(false);
-              setIsGlobeViewOpen(true);
-              showToast('Opened the 3D globe');
-            }}
-            onLogout={() => {
-              handleLogout();
-              setIsNeuraXOpen(false);
-            }}
+            activeTab={page.slice('dashboard:'.length) as DashboardTab}
+            onSwitchToCCTV={() => navigate('/')}
+            onSwitchToRadar={() => navigate(PATHS.radar)}
+            onSwitchToGlobe={() => navigate(PATHS.globe)}
           />
         </div>
-      ) : isGlobeViewOpen ? (
+      ) : page === 'globe' ? (
         <GlobePage
-          onBack={() => {
-            setIsGlobeViewOpen(false);
-            showToast('Back to the highway video');
-          }}
+          onBack={() => navigate('/')}
           onOpenMap={(coords, name) => {
-            setIsGlobeViewOpen(false);
             setRadarCoords(coords);
             setRadarCityName(name || null);
-            setIsLiveRadarOpen(true);
+            navigate(PATHS.radar);
             showToast(`Opened the Live Radar at ${name || 'this place'}`);
           }}
-          onOpenNeuraX={() => {
-            if (!currentUser) {
-              handleDemoLogin('Senior Dispatcher', 'Officer Nikshith Nooka');
-            } else {
-              setIsGlobeViewOpen(false);
-              setIsLiveRadarOpen(false);
-              setIsNeuraXOpen(true);
-              showToast('Opened the Neura-X city dashboard');
-            }
-          }}
+          onOpenNeuraX={() => navigate(PATHS['dashboard:overview'])}
         />
-      ) : isLiveRadarOpen ? (
+      ) : page === 'radar' ? (
         <LiveRadarPage
           incidents={incidents}
           initialCoords={radarCoords}
           initialCityName={radarCityName}
-          onBack={() => {
-            setIsLiveRadarOpen(false);
-            showToast('Back to the highway video');
-          }}
-          onOpenGlobe={() => {
-            setIsLiveRadarOpen(false);
-            setIsGlobeViewOpen(true);
-          }}
-          onOpenNeuraX={() => {
-            if (!currentUser) {
-              handleDemoLogin('Senior Dispatcher', 'Officer Nikshith Nooka');
-            } else {
-              setIsGlobeViewOpen(false);
-              setIsLiveRadarOpen(false);
-              setIsNeuraXOpen(true);
-              showToast('Opened the Neura-X city dashboard');
-            }
-          }}
+          onBack={() => navigate('/')}
+          onOpenGlobe={() => navigate(PATHS.globe)}
+          onOpenNeuraX={() => navigate(PATHS['dashboard:overview'])}
           onOpenReportModal={(prefillCoords) => {
             if (prefillCoords) {
               setRadarCoords(prefillCoords);
@@ -348,113 +263,36 @@ export default function App() {
           {/* Soft top ambient tint to preserve contrast without obscuring the background */}
           <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 via-black/15 to-transparent pointer-events-none z-10" />
 
-          {/* FLOATING TRANSPARENT PILL NAVBAR */}
-          <header className="absolute top-4 sm:top-6 inset-x-3 sm:inset-x-6 z-30 flex justify-center">
-            <nav className="w-full max-w-4xl bg-black/25 hover:bg-black/35 backdrop-blur-md rounded-full p-1.5 sm:p-2 pl-2 sm:pl-2.5 pr-2 sm:pr-2.5 flex items-center justify-between shadow-2xl shadow-black/40 border border-white/30 transition-all">
-              {/* Left: Advanced Unified MargaNetra Brand Capsule */}
-              <div className="flex items-center shrink-0">
-                <button
-                  id="nav-home-btn"
-                  onClick={() => {
-                    setShowIntro(true);
-                    setVideoSrc('/pexels-traffic.mp4');
-                    setCustomVideoName(null);
-                  }}
-                  className="group flex items-center gap-2.5 pl-1.5 pr-3.5 sm:pr-4 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 backdrop-blur-xl shadow-lg shadow-black/20 transition-all active:scale-95 cursor-pointer"
-                  title="MargaNetra (click to replay the intro)"
-                >
-                  {/* Circular White Disc with Traffic Icon */}
-                  <div
-                    id="nav-logo-btn"
-                    className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white flex items-center justify-center text-blue-600 shadow-md group-hover:scale-105 transition-transform shrink-0"
-                  >
-                    <Car className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 stroke-[2.4] drop-shadow-xs" />
-                  </div>
-
-                  {/* Advanced App Name & Live Telemetry Badge */}
-                  <div className="flex items-center gap-2 text-left">
-                    <span className="text-sm sm:text-base font-black text-white tracking-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
-                      MargaNetra
-                    </span>
-                    <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 drop-shadow">
-                      <span className="relative flex h-1.5 w-1.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
-                      </span>
-                      LIVE
-                    </span>
-                  </div>
-                </button>
-              </div>
-
-              {/* Center: Neura-X AI, Live Radar and 3D Globe Buttons */}
-              <div className="flex items-center gap-1 sm:gap-2 px-1">
-                <button
-                  id="nav-neurax-btn"
-                  onClick={() => {
-                    if (currentUser) {
-                      setIsNeuraXOpen(true);
-                      setIsGlobeViewOpen(false);
-                      setIsLiveRadarOpen(false);
-                    } else {
-                      setIsLoginOpen(true);
-                      showToast('Please sign in to open the Neura-X city dashboard');
-                    }
-                  }}
-                  className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400/50 text-white text-xs sm:text-sm font-bold tracking-tight transition-all active:scale-95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] cursor-pointer shadow-lg shadow-indigo-950/40"
-                  title="Open the Neura-X city traffic dashboard"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  <span className="hidden sm:inline">Neura-X AI</span>
-                  {currentUser && (
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-0.5" />
-                  )}
-                </button>
-
-                <button
-                  id="nav-radar-btn"
-                  onClick={() => {
-                    setIsLiveRadarOpen(true);
-                    setIsGlobeViewOpen(false);
-                  }}
-                  className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold tracking-tight transition-all active:scale-95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] cursor-pointer"
-                  title="Open the street map with traffic alerts"
-                >
-                  <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                  <span className="hidden sm:inline">Live Radar</span>
-                </button>
-
-                <button
-                  id="nav-globe-btn"
-                  onClick={() => {
-                    setIsGlobeViewOpen(true);
-                    setIsLiveRadarOpen(false);
-                  }}
-                  className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold tracking-tight transition-all active:scale-95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] cursor-pointer"
-                  title="Open the 3D globe"
-                >
-                  <Globe className="w-3.5 h-3.5 text-cyan-300" />
-                  <span className="hidden sm:inline">3D Globe</span>
-                </button>
-              </div>
-
-              {/* Right: White pill button with email label */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  id="open-login-btn"
-                  onClick={() => {
-                    if (currentUser) {
-                      handleLogout();
-                    } else {
-                      setIsLoginOpen(true);
-                      showToast('Sign in');
-                    }
-                  }}
-                  className="rounded-full bg-white/95 hover:bg-white active:scale-95 text-black font-semibold text-xs sm:text-sm px-3 sm:px-6 py-2 sm:py-2.5 shadow-md transition-all whitespace-nowrap max-w-[64px] sm:max-w-none truncate tracking-tight cursor-pointer"
-                  title={currentUser ? `Logged in as ${currentUser.name} (Click to logout)` : 'Click to Login'}
-                >
-                  {currentUser ? currentUser.name || currentUser.email : 'Login'}
-                </button>
+          {/* Navigation bar over the video: fixed light-on-dark colours in both themes. */}
+          <header className="absolute top-3 sm:top-5 inset-x-3 sm:inset-x-6 z-30 flex justify-center">
+            <nav aria-label="Main" className="w-full max-w-5xl bg-black/55 backdrop-blur-md rounded-lg p-1.5 flex flex-wrap items-center justify-between gap-1.5 border border-snow/25 text-snow">
+              <button
+                id="nav-home-btn"
+                onClick={() => {
+                  setShowIntro(true);
+                  setVideoSrc('/pexels-traffic.mp4');
+                  setCustomVideoName(null);
+                }}
+                className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-md hover:bg-snow/15"
+                title="MargaNetra (click to replay the intro)"
+              >
+                <span className="w-8 h-8 rounded-full bg-snow grid place-items-center"><Car className="w-4 h-4 text-[#9A5B00]" aria-hidden="true" /></span>
+                <span className="text-sm sm:text-base font-bold">MargaNetra</span>
+              </button>
+              <div className="flex flex-wrap items-center gap-1">
+                {([
+                  ['Demo city', PATHS['dashboard:overview'], Sparkles],
+                  ['Live Radar', PATHS.radar, Radio],
+                  ['3D Globe', PATHS.globe, Globe],
+                  ['Bay Area forecast', PATHS['bay-area'], Navigation2],
+                  ['About', PATHS.about, null],
+                ] as const).map(([label, to, Icon]) => (
+                  <a key={to} {...linkProps(to)} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold hover:bg-snow/15">
+                    {Icon && <Icon className="w-3.5 h-3.5 text-[#FF9B0B]" aria-hidden="true" />}
+                    {label}
+                  </a>
+                ))}
+                <ThemeToggle onDark />
               </div>
             </nav>
           </header>
@@ -463,106 +301,9 @@ export default function App() {
 
       {/* FLOATING TOAST NOTIFICATION */}
       {toastMessage && (
-        <div className="absolute top-20 sm:top-22 right-4 sm:right-8 z-40 flex items-center gap-2 px-4 py-2.5 bg-black/75 backdrop-blur-xl border border-white/25 rounded-2xl shadow-2xl text-xs font-bold text-white animate-in fade-in duration-200">
+        <div role="status" className="absolute top-24 sm:top-22 right-4 sm:right-8 z-50 flex items-center gap-2 px-4 py-2.5 bg-black/80 backdrop-blur-xl border border-snow/25 rounded-lg shadow-2xl text-xs font-bold text-snow animate-in fade-in duration-200">
           <Sparkles className="w-4 h-4 text-amber-400" />
           <span>{toastMessage}</span>
-        </div>
-      )}
-
-      {/* LOGIN MODAL - Clean Light Theme */}
-      {isLoginOpen && (
-        <div
-          id="login-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200"
-        >
-          <div className="relative w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-6 shadow-2xl text-slate-900">
-            {/* Close button */}
-            <button
-              aria-label="Close"
-              onClick={() => setIsLoginOpen(false)}
-              className="absolute top-5 right-5 p-1.5 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="text-center mb-5">
-              <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shadow-sm">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-black text-slate-900">MargaNetra Access</h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Demo sign-in: any details work and nothing is sent. Please don't use a real password.
-              </p>
-            </div>
-
-            <form onSubmit={handleLoginSubmit} className="space-y-3.5">
-              <div>
-                <label htmlFor="login-email" className="block text-[11px] font-bold text-slate-700 mb-1">
-                  Email Address / Officer ID
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                  <input
-                    id="login-email"
-                    type="email"
-                    required
-                    placeholder="officer@marganetra.gov"
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="login-password" className="block text-[11px] font-bold text-slate-700 mb-1">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                  <input
-                    id="login-password"
-                    type="password"
-                    required
-                    placeholder="••••••••"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20 transition-all active:scale-95"
-              >
-                Sign In to MargaNetra
-              </button>
-            </form>
-
-            {/* Quick Demo Sign In */}
-            <div className="mt-4 pt-4 border-t border-slate-100">
-              <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center mb-2">
-                Quick Patrol Demo Access
-              </span>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleDemoLogin('Highway Patrol', 'Officer Vikram')}
-                  className="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-[11px] font-semibold text-slate-700 transition-colors text-center"
-                >
-                  Patrol Officer
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDemoLogin('Traffic Control', 'Supervisor Ananya')}
-                  className="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-[11px] font-semibold text-slate-700 transition-colors text-center"
-                >
-                  Control Room
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       )}
 

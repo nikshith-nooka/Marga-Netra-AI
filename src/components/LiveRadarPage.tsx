@@ -105,7 +105,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
   }, [incidents]);
 
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-slate-950 flex flex-col select-none font-sans text-white">
+    <div className="night relative w-full h-screen overflow-hidden bg-slate-950 flex flex-col select-none font-sans text-white">
       {/* Top Header Navigation */}
       <header className="flex-shrink-0 z-30 bg-slate-900/90 backdrop-blur-2xl border-b border-white/10 px-4 sm:px-6 py-3 shadow-2xl">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
@@ -140,7 +140,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
                     </span>
                   </div>
                   <p className="text-[10px] font-semibold text-slate-400">
-                    Street map with traffic alerts
+                    Street map with traffic alerts. Road speed colours: live, New York only.
                   </p>
                 </div>
               </div>
@@ -217,7 +217,7 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
             <button
               type="button"
               onClick={() => onOpenReportModal({ lat: currentCity.lat, lng: currentCity.lng })}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-black transition-all shadow-md shadow-amber-500/20 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 active:scale-95 text-slate-950 text-xs font-black transition-all shadow-md shadow-amber-500/20 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4 stroke-[2.4]" />
               <span>Report Alert</span>

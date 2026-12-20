@@ -410,7 +410,7 @@ export const TacticalGISMap: React.FC<TacticalGISMapProps> = ({
   };
 
   return (
-    <div ref={containerRef} className="relative w-full h-[620px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl select-none">
+    <div ref={containerRef} className="night relative w-full h-[620px] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl select-none">
       {/* 2D Vector Architectural Canvas */}
       <canvas
         ref={canvasRef}
@@ -449,7 +449,7 @@ export const TacticalGISMap: React.FC<TacticalGISMapProps> = ({
         <div className="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 p-1 rounded-2xl shadow-xl pointer-events-auto flex items-center gap-1 text-xs">
           <button
             onClick={() => setMapStyle('cyber-dark')}
-            className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${mapStyle === 'cyber-dark' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
+            className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${mapStyle === 'cyber-dark' ? 'bg-cyan-300 text-slate-950 font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
           >
             Cyber Dark
           </button>

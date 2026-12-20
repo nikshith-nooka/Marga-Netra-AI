@@ -681,7 +681,7 @@ export const Network3DDigitalTwin: React.FC<Network3DDigitalTwinProps> = ({
         <div className="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 p-1 rounded-2xl shadow-xl pointer-events-auto flex items-center gap-1 text-xs">
           <button
             onClick={() => applyCameraPreset('isometric')}
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-semibold transition-all ${cameraPreset === 'isometric' ? 'bg-cyan-500 text-slate-950 shadow-sm font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-semibold transition-all ${cameraPreset === 'isometric' ? 'bg-cyan-300 text-slate-950 shadow-sm font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
           >
             <Box className="w-3.5 h-3.5" />
             <span>3D Isometric</span>
@@ -689,7 +689,7 @@ export const Network3DDigitalTwin: React.FC<Network3DDigitalTwinProps> = ({
 
           <button
             onClick={() => applyCameraPreset('elevation')}
-            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-semibold transition-all ${cameraPreset === 'elevation' ? 'bg-amber-500 text-slate-950 shadow-sm font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-semibold transition-all ${cameraPreset === 'elevation' ? 'bg-amber-300 text-slate-950 shadow-sm font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
             <span>3D Heat Elevation</span>

@@ -81,7 +81,7 @@ export const InfrastructureView: React.FC = () => {
               Evaluated Counterfactuals
             </span>
             <span className="text-xs text-slate-400">•</span>
-            <span className="text-xs font-mono text-slate-500">BPR Model Equilibrium</span>
+            <span className="text-xs text-slate-500">BPR Model Equilibrium</span>
           </div>
           <h2 className="text-lg font-bold text-slate-900 tracking-tight">
             Infrastructure & Operational Feasibility Planner

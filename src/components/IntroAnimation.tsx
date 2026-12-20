@@ -107,7 +107,7 @@ export const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) =>
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5, ease: 'easeInOut' }}
-      className="fixed inset-0 z-50 bg-black flex flex-col justify-between overflow-hidden select-none font-sans"
+      className="night fixed inset-0 z-50 bg-black flex flex-col justify-between overflow-hidden select-none font-sans"
     >
       {/* ========================================================================= */}
       {/* BACKGROUND VIDEO: 100% Raw, Sharp, Crystal Clear (NO BLUR, NO TINT, NO BOX)*/}
@@ -139,7 +139,7 @@ export const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) =>
             <span className="text-sm font-black tracking-widest text-white uppercase block leading-none">
               MargaNetra
             </span>
-            <span className="text-[10px] text-white/80 font-mono tracking-wider">
+            <span className="text-[10px] text-white/80 tracking-wider">
               AI TRAFFIC INTELLIGENCE
             </span>
           </div>
@@ -170,7 +170,7 @@ export const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) =>
               className="flex flex-col items-center text-center space-y-2 [text-shadow:_0_2px_8px_rgba(0,0,0,1),_0_0_2px_rgba(0,0,0,1),_0_4px_16px_rgba(0,0,0,0.95)]"
             >
               {/* Category Label (Pure clean text, NO BOX) */}
-              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-mono font-semibold tracking-wider text-white uppercase">
+              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-white uppercase">
                 <StepIcon className="w-3.5 h-3.5 text-white" />
                 <span>{currentStep.tag}</span>
                 <span className="text-white/40">|</span>
@@ -194,7 +194,7 @@ export const IntroAnimation: React.FC<IntroAnimationProps> = ({ onComplete }) =>
       {/* ========================================================================= */}
       {/* BOTTOM FOOTER: Minimal Timeline & Step Dots (NO BOX)                      */}
       {/* ========================================================================= */}
-      <footer className="relative z-20 px-6 sm:px-10 pb-5 flex items-center justify-between pointer-events-none font-mono text-xs text-white [text-shadow:_0_2px_4px_rgba(0,0,0,1)]">
+      <footer className="relative z-20 px-6 sm:px-10 pb-5 flex items-center justify-between pointer-events-none text-xs text-white [text-shadow:_0_2px_4px_rgba(0,0,0,1)]">
         {/* Remaining Time */}
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-white animate-pulse" />

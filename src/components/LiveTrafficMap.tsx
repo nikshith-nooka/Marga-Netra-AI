@@ -345,7 +345,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
             onClick={() => setMapStyleType('dark')}
             className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               mapStyleType === 'dark'
-                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
+                ? 'bg-amber-300 text-slate-950 shadow-md shadow-amber-500/20'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -355,7 +355,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
             onClick={() => setMapStyleType('roadmap')}
             className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               mapStyleType === 'roadmap'
-                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
+                ? 'bg-amber-300 text-slate-950 shadow-md shadow-amber-500/20'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -365,7 +365,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
             onClick={() => setMapStyleType('hybrid')}
             className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
               mapStyleType === 'hybrid'
-                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
+                ? 'bg-amber-300 text-slate-950 shadow-md shadow-amber-500/20'
                 : 'text-slate-400 hover:text-white'
             }`}
           >

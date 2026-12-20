@@ -35,6 +35,8 @@ import {
 import { neuraxEngine } from '../../services/neuraxService';
 import { FORECAST } from '../../services/forecastModel';
 import type { RoadSegment, TrafficRegime } from '../../types/neurax';
+import { DASHBOARD_TABS, linkProps, navigate, PATHS } from '../../pages';
+import { SourceBadge, ThemeToggle, type Source } from '../ui';
 
 import { KPIRibbon } from './KPIRibbon';
 import { AIBriefingCard } from './AIBriefingCard';
@@ -51,6 +53,22 @@ import { WeeklyView } from './WeeklyView';
 import { TrainedModelView } from './TrainedModelView';
 import { RoadDetailModal } from './RoadDetailModal';
 
+const RULES: [Source, string] = ['rules', 'formulas with assumed values'];
+const DEMO: [Source, string] = ['demo', 'made-up city'];
+const TAB_SOURCES: Record<string, [Source, string][]> = {
+  overview: [DEMO, ['rules', 'briefings from templates']],
+  'trained-models': [['fitted', 'NYC speed forecast'], ['trained', 'logistic regression slowdown alert, NYC speeds'], DEMO],
+  roads: [DEMO],
+  topology: [DEMO],
+  forecast: [['fitted', 'NYC speed forecast'], ['trained', 'logistic regression slowdown alert'], DEMO],
+  spillback: [RULES, DEMO],
+  diversion: [RULES, DEMO],
+  emergency: [RULES, DEMO],
+  infrastructure: [RULES, DEMO],
+  resilience: [RULES, DEMO],
+  weekly: [DEMO],
+};
+
 export type NeuraXTab =
   | 'overview'
   | 'roads'
@@ -65,11 +83,11 @@ export type NeuraXTab =
   | 'weekly';
 
 interface NeuraXDashboardProps {
+  activeTab: NeuraXTab;
   onSwitchToCCTV?: () => void;
   onSwitchToRadar?: () => void;
   onSwitchToGlobe?: () => void;
   onSwitchToReports?: () => void;
-  onLogout?: () => void;
 }
 
 export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
@@ -77,9 +95,10 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
   onSwitchToRadar,
   onSwitchToGlobe,
   onSwitchToReports,
-  onLogout
+  activeTab
 }) => {
-  const [activeTab, setActiveTab] = useState<NeuraXTab>('overview');
+  // Each tab has its own address (src/pages.ts), so the browser's back button and shared links work.
+  const setActiveTab = (tab: NeuraXTab) => navigate(DASHBOARD_TABS[tab]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedRoadForModal, setSelectedRoadForModal] = useState<RoadSegment | null>(null);
 
@@ -142,7 +161,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
   return (
     <div id="neurax-dashboard" className="h-full w-full max-h-screen bg-slate-100 flex flex-col overflow-hidden font-sans text-slate-800">
       {/* Top Universal App Navigation Bar */}
-      <header className="bg-slate-900 text-white border-b border-slate-800 shrink-0 z-40 px-4 py-2.5 flex items-center justify-between shadow-md">
+      <header className="night bg-slate-900 text-white border-b border-slate-800 shrink-0 z-40 px-4 py-2.5 flex items-center justify-between shadow-md">
         <div className="flex items-center gap-3">
           <button
             aria-label="Menu"
@@ -153,15 +172,15 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => setActiveTab('overview')}>
+          <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => setActiveTab('overview')} role="link" title="Demo city overview">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-black text-white text-base shadow-sm">
               NX
             </div>
             <div>
               <div className="text-sm font-extrabold tracking-tight flex items-center gap-2">
                 <span>Neura-X Traffic Intelligence</span>
-                <span className="hidden sm:inline text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  v2.4 Active
+                <span className="hidden sm:inline text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  Demo
                 </span>
               </div>
               <div className="text-[11px] text-slate-400">
@@ -184,7 +203,7 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
                     title={reg.description}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-amber-500 text-slate-950 font-bold shadow-xs'
+                        ? 'bg-amber-300 text-slate-950 font-bold shadow-xs'
                         : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
                     }`}
                   >
@@ -267,16 +286,8 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
             </button>
           )}
 
-          {onLogout && (
-            <button
-              id="btn-logout"
-              onClick={onLogout}
-              title="Sign out"
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/40 text-slate-400 hover:text-rose-300 border border-slate-700 transition-colors ml-1"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          )}
+          <a {...linkProps(PATHS.about)} className="hidden sm:inline px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold border border-slate-700">About</a>
+          <ThemeToggle onDark />
         </div>
       </header>
 
@@ -337,26 +348,18 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
             })}
           </div>
 
-          {/* User Badge Footer */}
-          <div className="p-3 border-t border-slate-200 bg-slate-50/70 shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-xs">
-                OP
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-xs font-bold text-slate-900 truncate">
-                  Traffic Control Center
-                </div>
-                <div className="text-[11px] text-slate-500 truncate">
-                  Metropolitan Command Unit
-                </div>
-              </div>
-            </div>
+          <div className="p-3 border-t border-slate-200 bg-slate-50/70 shrink-0 space-y-1.5">
+            <SourceBadge kind="demo" />
+            <a {...linkProps(PATHS['bay-area'])} className="block text-xs font-semibold text-blue-700 hover:underline">Real data: Bay Area sensor forecast</a>
           </div>
         </aside>
 
         {/* Central Content Canvas */}
         <main className="flex-1 min-h-0 p-4 md:p-6 pb-28 overflow-y-auto space-y-5">
+          {/* Where this tab's results come from (see /about). */}
+          <div className="flex flex-wrap gap-1.5" aria-label="Sources of this page">
+            {TAB_SOURCES[activeTab].map(([kind, detail]) => <SourceBadge key={kind + detail} kind={kind} detail={detail} />)}
+          </div>
           {/* 1. Overview Tab */}
           {activeTab === 'overview' && (
             <div className="space-y-4 animate-fadeIn">

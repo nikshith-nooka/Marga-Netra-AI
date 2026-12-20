@@ -226,7 +226,7 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenMap, onOpenN
   };
 
   return (
-    <div ref={containerRef} className="relative w-full h-screen overflow-hidden bg-[#05080f] select-none">
+    <div ref={containerRef} className="night relative w-full h-screen overflow-hidden bg-[#05080f] select-none">
       {/* 3D Earth Globe with react-globe.gl */}
       {globeDimensions.width > 0 && (
         <Globe

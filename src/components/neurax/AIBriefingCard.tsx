@@ -585,7 +585,7 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
               <Headphones className="w-3.5 h-3.5 text-blue-600" />
               <span>Voice Engine Settings:</span>
             </div>
-            <div className="text-[11px] text-slate-500 font-mono">
+            <div className="text-[11px] text-slate-500">
               Mapped: <strong className="text-slate-800">{activeVoiceName || 'Detecting...'}</strong>
             </div>
           </div>
@@ -699,7 +699,7 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
                   <Mic className="w-3 h-3 text-blue-600" />
                   {speechMode === 'simple' ? 'Simple & Neat Radio Dispatch' : 'Telemetry Dispatch Protocol'}
-                  <span className="ml-1 px-1.5 py-0.2 bg-blue-100 text-blue-700 rounded text-[10px] font-mono">
+                  <span className="ml-1 px-1.5 py-0.2 bg-blue-100 text-blue-700 rounded text-[10px]">
                     Case {currentCase.case_number}
                   </span>
                 </span>
@@ -738,14 +738,14 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
                 <div className="flex items-start justify-between gap-2 flex-wrap">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-600 text-white font-mono">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-600 text-white">
                         Adaptive Tactical Intervention
                       </span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
                         <ShieldCheck className="w-3 h-3 text-emerald-600" />
                         {briefing.recommendation.feasibility_score}% Feasibility (example)
                       </span>
-                      <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                         {briefing.recommendation.strategy_type.replace('_', ' ')}
                       </span>
                     </div>
@@ -871,7 +871,7 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
           Engine: {briefing?.provider || 'NeuraX Kinematic Graph Model'}
         </span>
         <div className="flex items-center gap-2">
-          <span className="font-mono text-slate-500">
+          <span className="text-slate-500">
             Audio Voice: {activeVoiceName ? activeVoiceName.split(' ')[0] : 'System'}
           </span>
           <span>•</span>

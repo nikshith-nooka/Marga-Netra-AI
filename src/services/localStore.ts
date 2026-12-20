@@ -78,3 +78,14 @@ export async function downloadExport(): Promise<void> {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Delete everything MargaNetra keeps in this browser: the database and the theme choice. */
+export function deleteAll(): Promise<void> {
+  localStorage.removeItem('marganetra_theme');
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.deleteDatabase(DB_NAME);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+    req.onblocked = () => resolve(); // finishes once other tabs close the database
+  });
+}

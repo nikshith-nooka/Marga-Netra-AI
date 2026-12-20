@@ -1,3 +1,4 @@
+import { SourceBadge } from './ui';
 import React from 'react';
 import type { LocationTrafficAnalysis } from '../services/trafficService';
 import {
@@ -46,8 +47,12 @@ export const TrafficLocationReport: React.FC<TrafficLocationReportProps> = ({
 
   return (
     <div className="p-6 space-y-6 text-slate-800">
+      <div className="flex flex-wrap gap-1.5">
+        <SourceBadge kind="fitted" detail="usual speed for the local hour, learned from New York roads; not a live reading" />
+        <SourceBadge kind="live" detail="weather and map data" />
+      </div>
       {/* Pinpoint Geolocation Intelligence Card */}
-      <div className="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-5 rounded-2xl shadow-xl space-y-4 border border-indigo-900/50">
+      <div className="night bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-5 rounded-2xl shadow-xl space-y-4 border border-indigo-900/50">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2.5 w-2.5">

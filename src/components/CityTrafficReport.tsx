@@ -1,3 +1,4 @@
+import { SourceBadge } from './ui';
 import React from 'react';
 import type { CityTrafficSnapshot } from '../services/trafficService';
 import {
@@ -17,6 +18,7 @@ interface CityTrafficReportProps {
 export const CityTrafficReport: React.FC<CityTrafficReportProps> = ({ snapshot }) => {
   return (
     <div className="p-6 space-y-6 text-slate-800">
+      <SourceBadge kind="fitted" detail="usual speed for the local hour, learned from New York roads; not a live reading" />
       {/* City Header */}
       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-5 rounded-2xl border border-blue-100/80 flex items-center justify-between">
         <div>

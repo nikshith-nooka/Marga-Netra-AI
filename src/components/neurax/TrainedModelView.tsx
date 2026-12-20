@@ -71,7 +71,7 @@ export const TrainedModelView: React.FC = () => {
   return (
     <div id="trained-model-view" className="space-y-6 pb-12">
       {/* Top Banner: Verification of Pre-Trained Artifacts */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 border border-indigo-900/50 shadow-md">
+      <div className="night bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 border border-indigo-900/50 shadow-md">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-2 border border-emerald-500/30">
@@ -301,7 +301,7 @@ export const TrainedModelView: React.FC = () => {
 
           {/* Inference Output Cards */}
           <div className="lg:col-span-5 space-y-3 flex flex-col justify-between">
-            <div className="bg-slate-900 text-white p-4 rounded-xl border border-slate-800 shadow-sm space-y-3">
+            <div className="night bg-slate-900 text-white p-4 rounded-xl border border-slate-800 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Forecast
@@ -484,7 +484,7 @@ export const TrainedModelView: React.FC = () => {
             </div>
             <div className="flex justify-between py-1">
               <span className="text-slate-500">Demo network:</span>
-              <span className="font-mono font-semibold text-indigo-600">120 junctions, 436 roads</span>
+              <span className="font-semibold text-indigo-600">120 junctions, 436 roads</span>
             </div>
           </div>
         </div>

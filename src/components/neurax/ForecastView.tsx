@@ -308,7 +308,7 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
           </div>
 
           {/* Model Scorecard */}
-          <div className="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-4 shadow-xs space-y-3">
+          <div className="night bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-4 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold tracking-wider text-indigo-300 uppercase flex items-center gap-1.5">
                 <Award className="w-4 h-4 text-amber-400" />

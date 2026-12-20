@@ -109,7 +109,7 @@ export const NetworkTopologyMap: React.FC<NetworkTopologyMapProps> = ({
   return (
     <div id="network-topology-map" className="space-y-3.5">
       {/* Scope Navigation & Architecture Mode Switcher */}
-      <div className="bg-slate-900 border border-slate-800 text-white rounded-2xl p-3 sm:p-4 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="night bg-slate-900 border border-slate-800 text-white rounded-2xl p-3 sm:p-4 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-white shadow-sm">
@@ -199,7 +199,7 @@ export const NetworkTopologyMap: React.FC<NetworkTopologyMapProps> = ({
       {viewMode === '2d-schematic' && (
         <div className="space-y-2">
           {/* Controls Bar */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-2 px-3 flex items-center justify-between text-xs text-slate-300">
+          <div className="night bg-slate-900 border border-slate-800 rounded-xl p-2 px-3 flex items-center justify-between text-xs text-slate-300">
             <div className="flex items-center gap-2">
               <span className="font-mono text-cyan-400 font-bold">2D Orthogonal Schematic</span>
               <span className="text-slate-500">•</span>
@@ -238,7 +238,7 @@ export const NetworkTopologyMap: React.FC<NetworkTopologyMapProps> = ({
 
           {/* SVG Canvas */}
           <div
-            className="bg-slate-950 rounded-2xl border border-slate-800 shadow-md relative overflow-hidden h-[540px] cursor-grab active:cursor-grabbing select-none"
+            className="night bg-slate-950 rounded-2xl border border-slate-800 shadow-md relative overflow-hidden h-[540px] cursor-grab active:cursor-grabbing select-none"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}

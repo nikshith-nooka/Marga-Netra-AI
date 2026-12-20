@@ -119,7 +119,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
   return (
     <div id="roads-intelligence-view" className="space-y-4 pb-12">
       {/* City Traffic Operational Regime Selector */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white border border-slate-700/60 rounded-2xl p-5 shadow-sm">
+      <div className="night bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white border border-slate-700/60 rounded-2xl p-5 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -150,7 +150,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
                   onClick={() => handleRegimeChange(reg.id)}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-amber-500 text-slate-950 font-bold shadow-sm ring-2 ring-amber-400/50'
+                      ? 'bg-amber-300 text-slate-950 font-bold shadow-sm ring-2 ring-amber-400/50'
                       : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-slate-600'
                   }`}
                 >
