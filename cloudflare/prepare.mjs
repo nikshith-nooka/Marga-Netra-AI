@@ -8,6 +8,10 @@ const NAME = 'marga-netra';
 const DOMAIN = 'nikshith.cv';
 // marganetra.nikshith.cv is the address; the Worker also answers the hyphenated one and sends it there (301).
 const HOSTS = [`marganetra.${DOMAIN}`, `marga-netra.${DOMAIN}`];
+const root = resolve(import.meta.dirname, '..');
+const dist = join(root, 'dist');
+// Hashes of the <style> tags the globe libraries add (see vite.config.ts); no other inline <style> is allowed.
+const styleHashes = JSON.parse(readFileSync(join(dist, 'csp-style-hashes.json'), 'utf8'));
 const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Strict-Transport-Security': 'max-age=31536000',
@@ -15,12 +19,13 @@ const headers = {
   'X-Frame-Options': 'SAMEORIGIN',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   // The app only talks to this site and the public, keyless services it names in the README (Privacy).
-  // blob: is how the map starts its worker; inline styles come from React and the map.
+  // blob: is how the map starts its worker. React, the map and the charts set styles through the DOM, which CSP does
+  // not restrict, so no 'unsafe-inline' is needed for styles (ZAP 10055).
   'Content-Security-Policy': [
     "default-src 'self'",
     "script-src 'self'",
     "worker-src 'self' blob:",
-    "style-src 'self' 'unsafe-inline'",
+    `style-src 'self' ${styleHashes.join(' ')}`,
     "img-src 'self' data: blob: https://tiles.openfreemap.org https://tiles.maps.eox.at",
     "font-src 'self' data: https://tiles.openfreemap.org",
     "connect-src 'self' data: blob: https://tiles.openfreemap.org https://tiles.maps.eox.at https://data.cityofnewyork.us https://api.open-meteo.com https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems",
@@ -32,8 +37,6 @@ const headers = {
   ].join('; '),
 };
 
-const root = resolve(import.meta.dirname, '..');
-const dist = join(root, 'dist');
 const out = join(root, '.cloudflare');
 const site = join(out, 'public');
 const PART = 24 * 1024 * 1024;
@@ -47,6 +50,7 @@ if (!/["']\/assets\//.test(html)) throw new Error('dist/ was built for a sub-pat
 
 rmSync(out, { recursive: true, force: true });
 cpSync(dist, site, { recursive: true });
+rmSync(join(site, 'csp-style-hashes.json'));
 
 const big = {};
 for (const entry of readdirSync(site, { recursive: true, withFileTypes: true })) {
