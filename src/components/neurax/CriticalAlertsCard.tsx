@@ -97,7 +97,7 @@ export const CriticalAlertsCard: React.FC<CriticalAlertsCardProps> = ({
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   id={`btn-briefing-${seg.segment_id}`}
                   onClick={() => onSelectSegment(seg.segment_id)}

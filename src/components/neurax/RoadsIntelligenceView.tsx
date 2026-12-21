@@ -279,7 +279,7 @@ export const RoadsIntelligenceView: React.FC<RoadsIntelligenceViewProps> = ({
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Risk filter selector */}
           <div className="flex items-center gap-1.5">
             <span className="text-xs text-slate-500 font-medium">Risk:</span>

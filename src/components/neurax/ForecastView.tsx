@@ -250,7 +250,7 @@ export const ForecastView: React.FC<ForecastViewProps> = ({
                 <span>Calculate Bypass Diversions</span>
               </button>
             </div>
-            <span className="text-slate-400 text-[11px] flex items-center gap-1.5">
+            <span className="text-slate-400 text-[11px] flex flex-wrap items-center gap-1.5">
               {feedbackFor === forecastData.segment_id ? (
                 <span className="text-emerald-600 font-semibold">Thanks, saved on this device</span>
               ) : (
