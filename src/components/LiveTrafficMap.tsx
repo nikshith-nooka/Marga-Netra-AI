@@ -409,7 +409,7 @@ export const LiveTrafficMap: React.FC<LiveTrafficMapProps> = ({
             <span>Speed:</span>
             <span className="text-emerald-400 font-bold">Fast</span>
             <span className="text-amber-400 font-bold">Slow</span>
-            <span className="text-rose-500 font-bold">Stop</span>
+            <span className="text-rose-400 font-bold">Stop</span>
             <span className="text-slate-300">
               {speedsFailed
                 ? '· live speeds unavailable right now'

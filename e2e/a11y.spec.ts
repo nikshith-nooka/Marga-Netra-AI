@@ -2,13 +2,13 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { APP_PATHS } from '../cloudflare/routes.js';
 
-// axe on every screen, on a desktop and a phone: no serious or critical issue, in light and in dark.
+// axe on every screen, on a desktop, a phone and a tablet: no serious or critical issue, in light and in dark.
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`${scheme} theme`, () => {
     test.use({ colorScheme: scheme, reducedMotion: 'reduce' });
     for (const path of APP_PATHS) {
       test(`axe: ${path}`, async ({ page }, info) => {
-        test.skip(!['desktop', 'mobile'].includes(info.project.name), 'axe runs on the desktop and phone projects');
+        test.skip(!['desktop', 'mobile', 'ipad'].includes(info.project.name), 'axe runs on the desktop, phone and tablet projects');
         await page.goto(path);
         if (path === '/') {
           await page.getByRole('button', { name: 'Skip Intro' }).click();
