@@ -20,4 +20,4 @@ __pycache__/
 .cloudflare/
 test-results/
 playwright-report/
-reports/
+/reports/
