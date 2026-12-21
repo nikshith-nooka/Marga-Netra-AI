@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { NeedsWebGL } from '../ui';
 import {
   Layers,
   Sparkles,
@@ -173,14 +174,16 @@ export const NetworkTopologyMap: React.FC<NetworkTopologyMapProps> = ({
 
       {/* 1. 3D Digital Twin Scope (Flagship Innovation) */}
       {viewMode === '3d-twin' && (
-        <Network3DDigitalTwin
-          nodes={nodes}
-          segments={segments}
-          onSelectRoad={onSelectRoad}
-          onTraceSpillback={onTraceSpillback}
-          onForecast={onForecast}
-          onPlanDiversion={onPlanDiversion}
-        />
+        <NeedsWebGL what="The 3D view">
+          <Network3DDigitalTwin
+            nodes={nodes}
+            segments={segments}
+            onSelectRoad={onSelectRoad}
+            onTraceSpillback={onTraceSpillback}
+            onForecast={onForecast}
+            onPlanDiversion={onPlanDiversion}
+          />
+        </NeedsWebGL>
       )}
 
       {/* 2. Map-Based Architecture (Tactical GIS) */}

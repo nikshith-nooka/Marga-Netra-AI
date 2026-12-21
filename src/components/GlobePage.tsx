@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
+import { NeedsWebGL } from './ui';
 import Globe from 'react-globe.gl';
 import {
   analyzeLocationTraffic,
@@ -229,63 +230,65 @@ export const GlobePage: React.FC<GlobePageProps> = ({ onBack, onOpenMap, onOpenN
     <div ref={containerRef} className="night relative w-full h-screen overflow-hidden bg-[#05080f] select-none">
       {/* 3D Earth Globe with react-globe.gl */}
       {globeDimensions.width > 0 && (
-        <Globe
-          ref={globeEl}
-          width={globeDimensions.width}
-          height={globeDimensions.height}
-          globeImageUrl="/globe/earth-blue-marble.jpg"
-          bumpImageUrl="/globe/earth-topology.png"
-          backgroundImageUrl="/globe/night-sky.png"
-          onGlobeClick={handleGlobeClick}
-          atmosphereColor="#93c5fd"
-          atmosphereAltitude={0.15}
-          onGlobeReady={() => setIsGlobeReady(true)}
-          pointsData={trafficPoints}
-          pointLat="lat"
-          pointLng="lng"
-          pointColor="color"
-          pointAltitude={0.03}
-          pointRadius="radius"
-          pointLabel="name"
-          ringsData={
-            clickedCoords
-              ? [
-                  {
-                    lat: clickedCoords.lat,
-                    lng: clickedCoords.lng,
-                    maxR: 3.5,
-                    propagationSpeed: 2.2,
-                    repeatPeriod: 1100,
-                  },
-                ]
-              : []
-          }
-          ringColor={() => (t: number) => `rgba(56, 189, 248, ${Math.max(0, 1 - t)})`}
-          ringMaxRadius="maxR"
-          ringPropagationSpeed="propagationSpeed"
-          ringRepeatPeriod="repeatPeriod"
-          labelsData={cityLabels}
-          labelLat="lat"
-          labelLng="lng"
-          labelText="name"
-          labelSize={(d: any) => (d === hoveredLabel ? 1.1 : 0.7)}
-          labelDotRadius={0.35}
-          labelColor={(d: any) =>
-            d === hoveredLabel
-              ? '#fbbf24'
-              : d.trafficStatus === 'Gridlock'
-              ? '#f87171'
-              : d.trafficStatus === 'Heavy'
-              ? '#fb923c'
-              : '#ffffff'
-          }
-          labelAltitude={0.015}
-          onLabelClick={(label: any) => startCityAnalysis(label as City)}
-          onLabelHover={(label: any) => {
-            setHoveredLabel(label);
-            if (containerRef.current) containerRef.current.style.cursor = label ? 'pointer' : 'default';
-          }}
-        />
+        <NeedsWebGL what="The 3D globe">
+          <Globe
+            ref={globeEl}
+            width={globeDimensions.width}
+            height={globeDimensions.height}
+            globeImageUrl="/globe/earth-blue-marble.jpg"
+            bumpImageUrl="/globe/earth-topology.png"
+            backgroundImageUrl="/globe/night-sky.png"
+            onGlobeClick={handleGlobeClick}
+            atmosphereColor="#93c5fd"
+            atmosphereAltitude={0.15}
+            onGlobeReady={() => setIsGlobeReady(true)}
+            pointsData={trafficPoints}
+            pointLat="lat"
+            pointLng="lng"
+            pointColor="color"
+            pointAltitude={0.03}
+            pointRadius="radius"
+            pointLabel="name"
+            ringsData={
+              clickedCoords
+                ? [
+                    {
+                      lat: clickedCoords.lat,
+                      lng: clickedCoords.lng,
+                      maxR: 3.5,
+                      propagationSpeed: 2.2,
+                      repeatPeriod: 1100,
+                    },
+                  ]
+                : []
+            }
+            ringColor={() => (t: number) => `rgba(56, 189, 248, ${Math.max(0, 1 - t)})`}
+            ringMaxRadius="maxR"
+            ringPropagationSpeed="propagationSpeed"
+            ringRepeatPeriod="repeatPeriod"
+            labelsData={cityLabels}
+            labelLat="lat"
+            labelLng="lng"
+            labelText="name"
+            labelSize={(d: any) => (d === hoveredLabel ? 1.1 : 0.7)}
+            labelDotRadius={0.35}
+            labelColor={(d: any) =>
+              d === hoveredLabel
+                ? '#fbbf24'
+                : d.trafficStatus === 'Gridlock'
+                ? '#f87171'
+                : d.trafficStatus === 'Heavy'
+                ? '#fb923c'
+                : '#ffffff'
+            }
+            labelAltitude={0.015}
+            onLabelClick={(label: any) => startCityAnalysis(label as City)}
+            onLabelHover={(label: any) => {
+              setHoveredLabel(label);
+              if (containerRef.current) containerRef.current.style.cursor = label ? 'pointer' : 'default';
+            }}
+          />
+        </NeedsWebGL>
       )}
 
       {/* Loading Screen during 3D Globe Shader setup */}

@@ -112,3 +112,25 @@ export const OfflineBanner: React.FC = () => {
     </div>
   );
 };
+
+/**
+ * Maps and 3D views need WebGL. If the browser has it turned off (or no graphics support), their library throws while
+ * starting; this keeps the rest of the screen working and says why that part is missing.
+ */
+export class NeedsWebGL extends React.Component<{ what: string; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="absolute inset-0 grid place-items-center bg-slate-900 p-6 text-center text-sm text-slate-100">
+        <p role="alert" className="flex max-w-sm items-start gap-2 text-left">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+          {this.props.what} needs WebGL, which this browser has turned off or does not support. The rest of this screen still works.
+        </p>
+      </div>
+    );
+  }
+}

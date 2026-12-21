@@ -98,3 +98,21 @@ test('the theme switch changes the page colours and is remembered', async ({ pag
   await page.getByRole('radio', { name: 'Light' }).click();
   await expect(page.locator('html')).not.toHaveClass(/dark/);
 });
+
+test('without WebGL the map and 3D views say so and the rest of the screen still works', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return /webgl/i.test(type) ? null : (get as (...a: unknown[]) => unknown).call(this, type, ...rest);
+    } as typeof get;
+  });
+  await page.goto('/radar');
+  await expect(page.getByText('The map needs WebGL')).toBeVisible();
+  await page.getByRole('button', { name: 'Report Alert' }).click();
+  await expect(page.locator('#report-incident-modal')).toBeVisible();
+  await page.goto('/globe');
+  await expect(page.getByText('The 3D globe needs WebGL')).toBeVisible();
+  await page.goto('/dashboard');
+  await expect(page.getByText('The 3D view needs WebGL')).toBeVisible();
+  await expect(page.locator('#nav-tab-weekly')).toBeAttached();
+});

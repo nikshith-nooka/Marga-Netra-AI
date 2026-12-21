@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { NeedsWebGL } from './ui';
 import {
   ArrowLeft,
   Navigation2,
@@ -230,18 +231,20 @@ export const LiveRadarPage: React.FC<LiveRadarPageProps> = ({
       <div className="relative flex-1 w-full h-full overflow-hidden flex">
         {/* Left / Center Map Viewport */}
         <div className="relative flex-1 h-full overflow-hidden">
-          <LiveTrafficMap
-            incidents={filteredIncidents}
-            selectedIncident={selectedIncident}
-            onSelectIncident={setSelectedIncident}
-            center={{ lat: currentCity.lat, lng: currentCity.lng }}
-            zoom={currentCity.zoom}
-            showTrafficLayer={showTrafficLayer}
-            onToggleTrafficLayer={() => setShowTrafficLayer(!showTrafficLayer)}
-            onMapClick={(coords) => {
-              onOpenReportModal(coords);
-            }}
-          />
+          <NeedsWebGL what="The map">
+            <LiveTrafficMap
+              incidents={filteredIncidents}
+              selectedIncident={selectedIncident}
+              onSelectIncident={setSelectedIncident}
+              center={{ lat: currentCity.lat, lng: currentCity.lng }}
+              zoom={currentCity.zoom}
+              showTrafficLayer={showTrafficLayer}
+              onToggleTrafficLayer={() => setShowTrafficLayer(!showTrafficLayer)}
+              onMapClick={(coords) => {
+                onOpenReportModal(coords);
+              }}
+            />
+          </NeedsWebGL>
 
           {/* Floating Sidebar Toggle Button on Desktop */}
           <button
