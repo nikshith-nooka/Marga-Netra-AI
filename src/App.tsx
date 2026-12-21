@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { IntroAnimation } from './components/IntroAnimation';
 import { AboutPage, DataPage, NotFoundPage, PrivacyPage } from './components/SitePages';
-import { ThemeToggle } from './components/ui';
+import { OfflineBanner, ThemeToggle } from './components/ui';
 import { DashboardTab, descriptionOf, linkProps, navigate, pageOf, PATHS, titleOf, usePath } from './pages';
 import { INITIAL_INCIDENTS } from './mockData';
 import { TrafficIncident } from './types';
@@ -314,6 +314,8 @@ export default function App() {
         </>
       )}
       </Suspense>
+
+      <OfflineBanner />
 
       {/* FLOATING TOAST NOTIFICATION */}
       {toastMessage && (

@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'path';
 import type { Plugin } from 'vite';
 import {defineConfig} from 'vitest/config';
@@ -25,9 +26,26 @@ const cspStyleHashes = (): Plugin => {
   };
 };
 
+// Writes the app shell list into dist/sw.js (public/sw.js), so the service worker caches every screen on install.
+// The background videos are left out: they are large and played by byte ranges; offline the poster shows.
+const offlineShell = (): Plugin => ({
+  name: 'offline-shell',
+  apply: 'build',
+  closeBundle() {
+    const dist = path.resolve(import.meta.dirname, 'dist');
+    const files = (readdirSync(dist, { recursive: true }) as string[])
+      .map((f) => f.split(path.sep).join('/'))
+      .filter((f) => statSync(path.join(dist, f)).isFile() && !/\.(mp4|webm)$/.test(f) && !['sw.js', 'index.html', 'csp-style-hashes.json'].includes(f) && !f.endsWith('.xml') && f !== 'robots.txt');
+    const urls = ['/', ...files.map((f) => `/${f}`)].sort();
+    const version = createHash('sha256').update(urls.join('\n') + readFileSync(path.join(dist, 'index.html'))).digest('hex').slice(0, 12);
+    const sw = path.join(dist, 'sw.js');
+    writeFileSync(sw, `self.__PRECACHE = ${JSON.stringify(urls)};\nself.__VERSION = '${version}';\n${readFileSync(sw, 'utf8')}`);
+  },
+});
+
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), cspStyleHashes()],
+    plugins: [react(), tailwindcss(), cspStyleHashes(), offlineShell()],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

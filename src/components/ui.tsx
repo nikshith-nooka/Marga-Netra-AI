@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Monitor, Moon, Sun } from 'lucide-react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import { AlertTriangle, Monitor, Moon, Sun, WifiOff } from 'lucide-react';
 
 type Choice = 'system' | 'light' | 'dark';
 const KEY = 'marganetra_theme';
@@ -87,3 +87,28 @@ export const SourceBadge: React.FC<{ kind: Source; detail?: string; className?: 
     {detail && <span className="font-normal text-slate-600">· {detail}</span>}
   </span>
 );
+
+/** Calls `cb` when the browser goes on or offline (for useSyncExternalStore). */
+export const watchOnline = (cb: () => void) => {
+  window.addEventListener('online', cb);
+  window.addEventListener('offline', cb);
+  return () => {
+    window.removeEventListener('online', cb);
+    window.removeEventListener('offline', cb);
+  };
+};
+
+/** Shown on every screen while offline: what still works and what needs the internet. */
+export const OfflineBanner: React.FC = () => {
+  const online = useSyncExternalStore(watchOnline, () => navigator.onLine);
+  if (online) return null;
+  return (
+    <div role="status" className="fixed inset-x-2 bottom-2 z-[60] mx-auto flex max-w-2xl items-start gap-2 rounded-md border border-amber-400 bg-amber-50 px-3 py-2 text-xs text-slate-900 shadow-lg">
+      <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-800" aria-hidden="true" />
+      <p>
+        <strong>You are offline.</strong> Works offline: the Bay Area forecast, the demo city, your alerts, About and Your data.
+        Needs the internet: maps, live New York speeds, weather and place search.
+      </p>
+    </div>
+  );
+};

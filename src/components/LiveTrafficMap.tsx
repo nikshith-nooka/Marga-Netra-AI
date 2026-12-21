@@ -1,3 +1,4 @@
+import { watchOnline } from './ui';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import * as maplibregl from 'maplibre-gl';
@@ -35,14 +36,6 @@ interface LiveTrafficMapProps {
   onToggleTrafficLayer?: () => void;
 }
 
-const watchOnline = (cb: () => void) => {
-  window.addEventListener('online', cb);
-  window.addEventListener('offline', cb);
-  return () => {
-    window.removeEventListener('online', cb);
-    window.removeEventListener('offline', cb);
-  };
-};
 
 const SPEED_COLORS = { fast: '#10b981', slow: '#f59e0b', stop: '#ef4444' };
 
