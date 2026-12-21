@@ -1,10 +1,30 @@
+<p align="center"><img src="docs/banner.svg" alt="MargaNetra: traffic maps, a graph neural network forecast and a planning demo" width="100%"></p>
+
+<p align="center">
+  <a href="https://github.com/nikshith-nooka/Marga-Netra-AI/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/nikshith-nooka/Marga-Netra-AI/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-blue"></a>
+  <a href="https://marganetra.nikshith.cv"><img alt="Live: marganetra.nikshith.cv" src="https://img.shields.io/badge/live-marganetra.nikshith.cv-9A5B00"></a>
+</p>
+
 # MargaNetra (Neura-X)
 
-A traffic decision-support demo that runs in your browser. It shows a street map with traffic alerts you can add to, a 3D globe that tells you how busy a place usually is at this hour, a **graph neural network** that forecasts speeds at 325 Bay Area freeway sensors, and a control-room dashboard for practising on a demo city.
+**A traffic demo in the browser: a street map with alerts, a graph neural network that forecasts Bay Area freeway speeds, and a planning dashboard on a made-up city.**
 
-It is for learning and for trying out traffic planning ideas. It needs no account, no API key and no server of its own. Built for Neurax Hackathon 3.0, AI in Smart Cities. The live site is https://marganetra.nikshith.cv.
+It needs no account, no API key and no server of its own. Built for Neurax Hackathon 3.0, AI in Smart Cities. Live at https://marganetra.nikshith.cv.
 
-![Live Radar over New York with the satellite map](docs/screenshots/live-radar-satellite.jpg)
+| Desktop, light | Desktop, dark |
+|---|---|
+| ![Bay Area forecast on a desktop, light theme](docs/screenshots/desktop-light.png) | ![Bay Area forecast on a desktop, dark theme](docs/screenshots/desktop-dark.png) |
+
+| Phone, light | Phone, dark |
+|---|---|
+| <img src="docs/screenshots/mobile-light.png" width="260" alt="About page on a phone, light theme"> | <img src="docs/screenshots/mobile-dark.png" width="260" alt="About page on a phone, dark theme"> |
+
+## What it does
+
+- **Forecasts** the speed at 325 Bay Area freeway sensors 15, 30 and 60 minutes ahead with a small graph neural network that runs in your browser, on a recorded test day.
+- **Maps traffic**: your own alerts on a street, road or satellite map, live New York road speeds, and a 3D globe that estimates how busy any place usually is at this hour.
+- **Lets you practise planning** on a made-up city: queues, detours, an ambulance green wave, road upgrades and closures. Nothing is sent anywhere.
 
 ## What is real and what is a demo
 
@@ -22,7 +42,45 @@ It is for learning and for trying out traffic planning ideas. It needs no accoun
 
 Every result carries a "Source:" label: **Trained model**, **Fitted formula**, **Rules**, **Demo data (made up)**, **Live data** or **Recorded data (not live)**. No language model and no pretrained encoder are used anywhere. There are no accounts: everything you add stays in your browser.
 
+## AI map
+
+| Feature | Kind | What runs | Where |
+|---|---|---|---|
+| Bay Area sensor forecast | Ours, trained | Graph neural network, 17,731 weights, PyTorch training, plain TypeScript forward pass | Browser, offline once loaded |
+| Traffic Predictor (New York) | Ours, fitted | Current speed moved along the usual daily pattern, fitted on NYC DOT speeds | Browser |
+| Slowdown alert | Ours, trained | Logistic regression on NYC DOT speeds | Browser |
+| Typical traffic in globe place reports | Ours, fitted | Usual congestion for the local hour, learned from New York roads | Browser (weather and roads need the internet) |
+| Queue spread, detours, green wave, upgrades, closure test, spoken briefings | Rules | Formulas and templates with assumed values; briefings read aloud with the browser's own voices | Browser |
+| Ask about MargaNetra (About page) | Rules | Keyword retrieval (BM25) over written answers from this README; no answer below a threshold | Browser, offline |
+| Pretrained models | None | No pretrained encoder or language model is used | - |
+| Gemini | None | Not used | - |
+
+## Model card summary
+
+Graph neural network on PEMS-BAY, test part (25 May to 30 June 2017), average error in mph, lower is better.
+Every number is from [ml/reports/pems_bay_metrics.json](ml/reports/pems_bay_metrics.json); re-run on 21 December 2026
+with `python3 ml/train_gnn.py`, all twelve numbers came out the same.
+
+| Minutes ahead | [Graph network](ml/reports/pems_bay_metrics.json) | [No graph](ml/reports/pems_bay_metrics.json) | [Last reading stays](ml/reports/pems_bay_metrics.json) |
+|---|---|---|---|
+| 15 | [1.40](ml/reports/pems_bay_metrics.json) | [1.41](ml/reports/pems_bay_metrics.json) | [1.59](ml/reports/pems_bay_metrics.json) |
+| 30 | [1.84](ml/reports/pems_bay_metrics.json) | [1.86](ml/reports/pems_bay_metrics.json) | [2.17](ml/reports/pems_bay_metrics.json) |
+| 60 | [2.36](ml/reports/pems_bay_metrics.json) | [2.38](ml/reports/pems_bay_metrics.json) | [3.03](ml/reports/pems_bay_metrics.json) |
+
+The graph itself adds little: the same model without it is within 0.02 mph. Full cards: [MODEL_CARD_GNN.md](MODEL_CARD_GNN.md),
+[MODEL_CARD_FORECAST.md](MODEL_CARD_FORECAST.md) (New York forecast, numbers in [src/data/forecastModel.json](src/data/forecastModel.json)),
+[MODEL_CARD_ALERT.md](MODEL_CARD_ALERT.md).
+
 ## Features
+
+| Screen | Address | What you can do |
+|---|---|---|
+| Bay Area sensor forecast | `/bay-area-forecast` | Pick a sensor and a time; see the forecast next to what really happened |
+| Live Radar | `/radar` | Report an alert, filter alerts, New York speeds, three map styles, export |
+| 3D Globe | `/globe` | Click or search a place for typical traffic, weather and nearby roads |
+| Demo city | `/dashboard` and 10 tabs | Predictor, queue spread, detours, green wave, upgrades, closure test, weekly view |
+| About | `/about` | Where each result comes from, the measured results, and "Ask about MargaNetra" |
+| Your data | `/your-data` | Count, download or delete everything this browser holds |
 
 - **Bay Area sensor forecast** (`/bay-area-forecast`): speed 15, 30 and 60 minutes ahead at 325 freeway sensors from a graph neural network, on a map, with the last reading, the usual speed and what really happened next to each forecast.
 - **Live Radar**: night, road and satellite maps, alerts by type and severity, New York road speeds, and a form to add your own alert. Export your alerts and feedback as a file.
@@ -70,11 +128,28 @@ We also tried to predict **crashes** from speed. It does not work (precision 1.1
 
 Details: [MODEL_CARD_FORECAST.md](MODEL_CARD_FORECAST.md), [MODEL_CARD_ALERT.md](MODEL_CARD_ALERT.md), [DATASET.md](DATASET.md), [MODEL_CARD_GNN.md](MODEL_CARD_GNN.md).
 
-## Technology
+## Tech stack
 
 React 19, TypeScript, Vite 8 and Tailwind CSS 4 with the Ledger theme (IBM Plex Sans, Plex Mono for numbers, light, dark or automatic). MapLibre GL JS draws the map, react-globe.gl and three.js the globe, Recharts the charts. Vitest and Playwright run the tests. The New York forecast was fitted in Python with numpy, pandas and scikit-learn; the graph network was trained with PyTorch and runs in the browser from a JSON file of weights (no runtime library).
 
 ## Architecture
+
+```mermaid
+flowchart LR
+  V[Visitor's browser] -->|HTML, JS, model JSON| W[Cloudflare Worker<br/>nikshith-marga-netra<br/>static files, 404s, 301 from marga-netra]
+  V --> SW[Service worker<br/>app shell + model cached]
+  V --> IDB[(IndexedDB<br/>your alerts, feedback)]
+  V -->|map tiles| OFM[OpenFreeMap / EOX]
+  V -->|latest speeds| NYC[NYC Open Data]
+  V -->|place search| NOM[Nominatim]
+  V -->|nearby roads| OVP[Overpass]
+  V -->|weather| OM[Open-Meteo]
+  subgraph Browser
+    GNN[graphModel.ts<br/>graph neural network]
+    FC[forecastModel.ts<br/>NY forecast + alert]
+    HELP[helpSearch.ts<br/>BM25 help]
+  end
+```
 
 ![Architecture of MargaNetra: Cloudflare serves the files, the app runs in the visitor's browser and asks public services for maps, New York speeds, place names, roads and weather](docs/architecture.svg)
 
@@ -110,7 +185,7 @@ docs/           Diagrams and screenshots
 - **API:** none. The app has no back end. It calls the public services listed under [Privacy](#privacy). The Worker answers `/api/*` with 404.
 - **Accounts:** none. Everything is guest-only and stays in the browser, so there is nothing to sync and no server-side accounts.
 
-## Setup
+## Quick start
 
 You need Node.js 22.12 or newer.
 
@@ -148,23 +223,46 @@ python3 ml/train.py
 
 ### Testing
 
-`npm test` checks the forecast, the New York feed, map styles, place search, place reports, saved alerts, the demo city, that the browser's graph network matches PyTorch's prediction, that the routes table, the Worker list and the sitemap agree, the colour contrast of the pairs the screens use in both modes, and that the numbers on /about and here match the metrics file. `npm run e2e` opens every screen by its address (also after a reload), checks that /admin and /login are not screens, runs the forecast, deletes "Your data" and switches the theme, on a desktop and a phone, with no retries. GitHub Actions (`.github/workflows/ci.yml`) runs all of it, `npm audit` and a secret scan of the build on every push to `main`.
+```bash
+npm test                     # unit tests (Vitest); add --coverage for line coverage of src/services
+npm run e2e                  # Playwright, no retries, every project in playwright.config.ts
+npx playwright test --project=desktop
+```
+
+`npm test` checks the forecast, the New York feed, map styles, place search, place reports, saved alerts, the demo city,
+that the browser's graph network matches PyTorch's prediction, that the routes table, the Worker list and the sitemap
+agree, colour contrast, that the numbers on /about and here match the metrics file, and that "Ask about MargaNetra"
+answers 20 real questions (19 right) and refuses off-topic ones. `npm run e2e` runs on nine device profiles (Chromium
+phones and desktops, WebKit iPhones and iPads) and desktop Firefox: every screen by its address and after a reload,
+/admin and /login are 404 screens, the forecast, Your data, the theme, axe on every screen in light and dark (0 serious
+or critical), every screen under the live Content-Security-Policy, offline after one visit, and visual snapshots of five
+screens (Linux). GitHub Actions (`.github/workflows/ci.yml`) runs all of it on every push to `main` and uploads JUnit XML.
 
 ### Deployment
 
 The live site is a static site on Cloudflare Workers (`nikshith-marga-netra`). `npm run deploy` builds and publishes it with the commit in the deploy message; pushing to GitHub does not. Unknown addresses get the app's not-found page with status 404. Details: [cloudflare/README.md](cloudflare/README.md).
 
-## What needs the internet
+## Offline support
+
+After the first visit a service worker (`public/sw.js`) keeps the app shell, every screen's code, the Bay Area model
+and the globe pictures (about 9 MB), so the app opens with no connection. A banner says when you are offline and what
+still works; About has the same list. The background videos are not cached; offline their poster shows.
 
 | Feature | Offline |
 |---|---|
+| Bay Area forecast (its model and recorded day) | Yes |
+| Neura-X demo city, Traffic Predictor, saved alerts and feedback, About, Your data, "Ask about MargaNetra" | Yes |
+| Typical traffic for a listed city on the globe | Yes, without weather |
 | Street and satellite maps, New York speeds | No. The map says so; the alert list still works |
 | Searching for a place, weather, nearby roads | No |
-| Typical traffic for a listed city on the globe | Yes, without weather |
-| Neura-X dashboard, forecasts, saved alerts and feedback | Yes, once the page is open |
-| Bay Area forecast | Its model file, yes once loaded; the map needs the connection |
 
-There is no offline install: opening the page for the first time needs a connection to wherever it is hosted.
+The site can be installed as an app (it has a web manifest).
+
+## Security
+
+- Headers on every response: Content-Security-Policy without `unsafe-inline` (the globe's three injected styles are allowed by hash), HSTS, `nosniff`, Referrer-Policy, Permissions-Policy and `frame-ancestors 'self'` (`cloudflare/prepare.mjs`). `e2e/csp.spec.ts` loads every screen under that policy.
+- No back end, no accounts, no secrets in the code; CI scans the built files for keys and runs `npm audit --omit=dev`.
+- Dependabot and CodeQL are on. Report a vulnerability privately: [SECURITY.md](SECURITY.md).
 
 ## Privacy
 
@@ -208,7 +306,7 @@ Alerts, feedback and your theme choice stay in your browser; `/your-data` shows,
 - The Live Radar, the globe and a few dark panels stay dark in light mode (they sit on a night map or in space).
 - Your alerts are tied to one browser. Clearing its data deletes them; export them first.
 
-## Future work
+## Roadmap
 
 - Road speeds for more cities, where a free and open feed exists.
 - Daily patterns learned from each region instead of New York only.
@@ -216,6 +314,11 @@ Alerts, feedback and your theme choice stay in your browser; `/your-data` shows,
 
 MargaNetra is for learning and planning. Do not use it for emergencies or to direct real traffic.
 
+## Licence and citation
+
+MIT, see [LICENSE](LICENSE). To cite MargaNetra, use [CITATION.cff](CITATION.cff) (GitHub shows "Cite this repository").
+Data and map licences are listed under Sources and licences.
+
 ## Author
 
-Nikki Nooka. Built for Neurax Hackathon 3.0, AI in Smart Cities.
+Nikshith Nooka, Malla Reddy University. Built for Neurax Hackathon 3.0, AI in Smart Cities.

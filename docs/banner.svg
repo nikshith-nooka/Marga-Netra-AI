@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" role="img" aria-label="MargaNetra: traffic maps, forecasts and a planning demo">
+  <rect width="1200" height="240" fill="#111317"/>
+  <g stroke="#2A2E36" stroke-width="1">
+    <path d="M0 60H1200M0 120H1200M0 180H1200M200 0V240M400 0V240M600 0V240M800 0V240M1000 0V240"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-width="4">
+    <path d="M640 200 C720 150 780 170 860 110 S1020 60 1140 80" stroke="#FF9B0B"/>
+    <path d="M640 200 C720 170 790 190 860 150 S1020 120 1140 140" stroke="#9A5B00" stroke-dasharray="10 8"/>
+  </g>
+  <g fill="#F4F1EA">
+    <circle cx="860" cy="110" r="7"/><circle cx="1000" cy="72" r="7"/><circle cx="740" cy="158" r="7"/>
+  </g>
+  <rect x="64" y="64" width="56" height="56" rx="10" fill="#9A5B00"/>
+  <path d="M92 74v8m0 7v7m0 7v8M80 114l6-40m18 40l-6-40" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <text x="140" y="106" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="#F4F1EA">MargaNetra</text>
+  <text x="64" y="164" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="22" fill="#C9C4B8">Traffic maps, a graph neural network forecast and a planning demo</text>
+  <text x="64" y="196" font-family="IBM Plex Mono, Menlo, monospace" font-size="16" fill="#8E897E">runs in the browser · no accounts · PEMS-BAY · New York road speeds</text>
+</svg>
