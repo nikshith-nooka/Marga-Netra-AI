@@ -5,6 +5,8 @@ import { deleteAll, downloadExport, listFeedback, listReports } from '../service
 import { FORECAST } from '../services/forecastModel';
 import GNN from '../../ml/reports/pems_bay_metrics.json';
 import { ErrorText, SourceBadge, ThemeToggle } from './ui';
+import { askHelp } from '../services/helpSearch';
+import { REPORT_PROBLEM_URL } from '../data/appHelp';
 
 const NAV: [string, string][] = [
   ['Live Radar', PATHS.radar],
@@ -65,6 +67,35 @@ export const ABOUT_NUMBERS = {
   ha60: g.historical_average['60min'].mae_mph,
 };
 
+/** "Ask about MargaNetra": picks one written answer by keyword matching (offline); never makes anything up. */
+const HelpBox: React.FC = () => {
+  const [q, setQ] = useState('');
+  const [result, setResult] = useState<ReturnType<typeof askHelp> | 'none' | null>(null);
+  return (
+    <section aria-labelledby="help-title" className="rounded-md border border-slate-200 bg-white p-4">
+      <h2 id="help-title" className="text-lg font-bold text-slate-900">Ask about MargaNetra</h2>
+      <p className="text-sm text-slate-600">Answers come from this app's own help text and work offline. It only knows about MargaNetra.</p>
+      <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (q.trim()) setResult(askHelp(q) ?? 'none'); }}>
+        <label htmlFor="help-q" className="sr-only">Your question</label>
+        <input id="help-q" value={q} maxLength={300} onChange={(e) => setQ(e.target.value)} placeholder="e.g. Is the traffic live?"
+          className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
+        <button type="submit" disabled={!q.trim()} className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">Ask</button>
+      </form>
+      <div aria-live="polite" className="mt-3 text-[15px]">
+        {result === 'none' && <p>I don't have an answer about that. I can only answer questions about MargaNetra; try the pages above or report a problem.</p>}
+        {result && result !== 'none' && (
+          <div>
+            <p className="font-semibold text-slate-900">{result.doc.topic}</p>
+            <p>{result.doc.answer}</p>
+            {result.doc.link && <a className="text-blue-700 underline" {...linkProps(result.doc.link[1])}>Open {result.doc.link[0]}</a>}
+          </div>
+        )}
+      </div>
+      <a className="mt-3 inline-block text-sm text-blue-700 underline" href={REPORT_PROBLEM_URL} target="_blank" rel="noopener noreferrer">Report a problem</a>
+    </section>
+  );
+};
+
 export const AboutPage: React.FC = () => (
   <Page title="About MargaNetra">
     <p>
@@ -123,6 +154,14 @@ export const AboutPage: React.FC = () => (
       is sent anywhere. The highway video is stock footage. The six San Francisco alerts on first open are samples, labelled as such.
     </p>
     <p>Source code: <a className="text-blue-700 underline" href="https://github.com/nikshith-nooka/Marga-Netra-AI">github.com/nikshith-nooka/Marga-Netra-AI</a>.</p>
+
+    <H2>Works offline / needs the internet</H2>
+    <p>
+      After the first visit MargaNetra opens offline. Works offline: the Bay Area forecast, the demo city, your alerts, About and Your data.
+      Needs the internet: street and satellite maps, live New York speeds, weather, place search and nearby roads.
+    </p>
+
+    <HelpBox />
   </Page>
 );
 
