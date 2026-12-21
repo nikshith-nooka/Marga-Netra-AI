@@ -62,6 +62,8 @@ export default function App() {
   const [reportLocation, setReportLocation] = useState('');
   const [reportDetails, setReportDetails] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  // Shown inside the form: a toast would sit under the form's dimmed backdrop and go unread.
+  const [reportError, setReportError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Autoplay video on mount or when source changes
@@ -113,6 +115,7 @@ export default function App() {
   const handleReportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reportTitle.trim() || !reportLocation.trim()) return;
+    setReportError(null);
 
     // Pin the clicked spot, unless the person replaced its coordinates with a place of their own.
     let coords = radarCoords && reportLocation.trim() === gpsText(radarCoords) ? radarCoords : null;
@@ -121,7 +124,7 @@ export default function App() {
         const g = await geocodeLocation(reportLocation);
         coords = { lat: g.lat, lng: g.lng };
       } catch {
-        showToast('Could not find that place. Close this form and click the map where it happened.');
+        setReportError('Could not find that place. Close this form and click the map where it happened.');
         return;
       }
     }
@@ -317,7 +320,7 @@ export default function App() {
             {/* Close button */}
             <button
               aria-label="Close"
-              onClick={() => setIsReportOpen(false)}
+              onClick={() => { setIsReportOpen(false); setReportError(null); }}
               className="absolute top-5 right-5 p-1.5 rounded-full bg-slate-100 text-slate-400 hover:text-slate-800 transition-colors"
             >
               <X className="w-4 h-4" />
@@ -389,7 +392,9 @@ export default function App() {
                     required
                     placeholder="e.g., National Highway 44 near Toll Plaza"
                     value={reportLocation}
-                    onChange={(e) => setReportLocation(e.target.value)}
+                    maxLength={120}
+                    aria-describedby={reportError ? 'report-error' : undefined}
+                    onChange={(e) => { setReportLocation(e.target.value); setReportError(null); }}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
                   />
                 </div>
@@ -405,6 +410,7 @@ export default function App() {
                     required
                     placeholder="e.g., 2-Vehicle Collision blocking right lane"
                     value={reportTitle}
+                    maxLength={120}
                     onChange={(e) => setReportTitle(e.target.value)}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
                   />
@@ -420,10 +426,18 @@ export default function App() {
                     rows={2}
                     placeholder="e.g., Traffic slow, emergency assistance dispatched."
                     value={reportDetails}
+                    maxLength={500}
                     onChange={(e) => setReportDetails(e.target.value)}
                     className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white transition-all resize-none"
                   />
                 </div>
+
+                {reportError && (
+                  <p id="report-error" role="alert" className="flex items-start gap-1.5 text-xs font-semibold text-rose-700">
+                    <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    {reportError}
+                  </p>
+                )}
 
                 {/* Submit button */}
                 <button
