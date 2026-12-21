@@ -49,7 +49,7 @@ export const CriticalAlertsCard: React.FC<CriticalAlertsCardProps> = ({
         </div>
       </div>
 
-      <div className="divide-y divide-slate-100 my-2 max-h-[340px] overflow-y-auto pr-1">
+      <div className="divide-y divide-slate-100 my-2 max-h-[340px] overflow-y-auto overflow-x-hidden pr-1">
         {criticalSegments.map((seg) => {
           const isCritical = seg.ai_risk_level === 'CRITICAL';
           return (

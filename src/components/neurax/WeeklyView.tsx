@@ -82,9 +82,9 @@ export const WeeklyView: React.FC = () => {
         </div>
 
         {/* Weather condition selector */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-slate-500">Simulate Weather:</span>
-          <div className="flex bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs font-semibold">
+          <div className="flex flex-wrap bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs font-semibold">
             <button
               onClick={() => setWeatherCondition('dry')}
               className={`px-3 py-1 rounded-lg flex items-center gap-1.5 transition-colors ${
