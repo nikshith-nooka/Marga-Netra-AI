@@ -79,9 +79,12 @@ export default function App() {
     }
   }, [videoSrc]);
 
+  // A new message restarts the timer, so an older message's timer never hides a newer one early.
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const showToast = React.useCallback((msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMessage(null), 3500);
   }, []);
 
   // Show the visitor's own video. It is played from their device and never uploaded.
@@ -258,7 +261,11 @@ export default function App() {
             poster={videoPoster}
             className="absolute inset-0 w-full h-full object-cover z-0"
           >
-            <source src={videoSrc} type="video/mp4" />
+            <source
+              src={videoSrc}
+              type="video/mp4"
+              onError={() => videoSrc.startsWith('blob:') && showToast(`${customVideoName ?? 'That video'} could not be played, so the stock video is showing.`)}
+            />
             <source src="/pexels-traffic.mp4" type="video/mp4" />
             <source src="/traffic-bg.webm" type="video/webm" />
           </video>
