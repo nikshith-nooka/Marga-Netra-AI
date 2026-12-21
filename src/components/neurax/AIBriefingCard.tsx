@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { ErrorText } from '../ui';
 import {
   Sparkles,
   Volume2,
@@ -68,6 +69,8 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
   const [speechRate, setSpeechRate] = useState<number>(1.0);
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [activeVoiceName, setActiveVoiceName] = useState<string>('');
+  // Said in words on the card when the browser cannot read aloud (never a pop-up).
+  const [speechError, setSpeechError] = useState<string | null>(null);
   const [isPhoneticFallback, setIsPhoneticFallback] = useState<boolean>(false);
   const [showVoiceSettings, setShowVoiceSettings] = useState<boolean>(false);
   const [activeSpokenText, setActiveSpokenText] = useState<string>('');
@@ -249,8 +252,13 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
 
   // Main Speech Handler
   const handleSpeak = async () => {
+    setSpeechError(null);
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      alert('Speech synthesis is not supported on this browser.');
+      setSpeechError('This browser cannot read aloud. The briefing text is on this card.');
+      return;
+    }
+    if (window.speechSynthesis.getVoices().length === 0 && availableVoices.length === 0) {
+      setSpeechError('This device has no voice installed for reading aloud. Add one in your system settings; the briefing text is on this card.');
       return;
     }
 
@@ -304,6 +312,7 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
       console.warn('SpeechSynthesis error:', e);
       setIsPlaying(false);
       setActiveSpokenText('');
+      if (e.error !== 'interrupted' && e.error !== 'canceled') setSpeechError('Reading aloud stopped: the browser could not use its voice.');
     };
 
     currentUtteranceRef.current = utterance;
@@ -638,6 +647,8 @@ export const AIBriefingCard: React.FC<AIBriefingCardProps> = ({
               </div>
             </div>
           </div>
+
+          {speechError && <ErrorText className="text-xs">{speechError}</ErrorText>}
 
           {isPhoneticFallback && (
             <div className="text-[11px] text-amber-700 bg-amber-50 p-2 rounded-lg border border-amber-200 flex items-start gap-1.5">
