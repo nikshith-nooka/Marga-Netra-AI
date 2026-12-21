@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useRef, useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Upload,
@@ -12,11 +12,7 @@ import {
   Radio,
   Navigation2
 } from 'lucide-react';
-import { GlobePage } from './components/GlobePage';
 import { IntroAnimation } from './components/IntroAnimation';
-import { LiveRadarPage } from './components/LiveRadarPage';
-import { NeuraXDashboard } from './components/neurax/NeuraXDashboard';
-import { BayAreaForecast } from './components/BayAreaForecast';
 import { AboutPage, DataPage, NotFoundPage, PrivacyPage } from './components/SitePages';
 import { ThemeToggle } from './components/ui';
 import { DashboardTab, descriptionOf, linkProps, navigate, pageOf, PATHS, titleOf, usePath } from './pages';
@@ -24,6 +20,14 @@ import { INITIAL_INCIDENTS } from './mockData';
 import { TrafficIncident } from './types';
 import { addFeedback, listReports, saveReport } from './services/localStore';
 import { geocodeLocation } from './services/trafficService';
+
+// The map, globe, charts and demo city are large; each loads when its screen is first opened, so the home page and
+// the plain pages start quickly (Lighthouse mobile).
+const GlobePage = lazy(() => import('./components/GlobePage').then((m) => ({ default: m.GlobePage })));
+const LiveRadarPage = lazy(() => import('./components/LiveRadarPage').then((m) => ({ default: m.LiveRadarPage })));
+const NeuraXDashboard = lazy(() => import('./components/neurax/NeuraXDashboard').then((m) => ({ default: m.NeuraXDashboard })));
+const BayAreaForecast = lazy(() => import('./components/BayAreaForecast').then((m) => ({ default: m.BayAreaForecast })));
+const Loading = () => <p role="status" className="absolute inset-0 z-40 grid place-items-center bg-black text-sm text-snow">Loading…</p>;
 
 const gpsText = (c: { lat: number; lng: number }) => `GPS (${c.lat.toFixed(4)}, ${c.lng.toFixed(4)})`;
 
@@ -194,6 +198,7 @@ export default function App() {
       </AnimatePresence>
 
       {/* SCREENS: one per address (src/pages.ts) */}
+      <Suspense fallback={<Loading />}>
       {page === null ? (
         <div className="absolute inset-0 z-40 overflow-y-auto"><NotFoundPage /></div>
       ) : page === 'about' || page === 'privacy' || page === 'data' || page === 'bay-area' ? (
@@ -308,6 +313,7 @@ export default function App() {
           </header>
         </>
       )}
+      </Suspense>
 
       {/* FLOATING TOAST NOTIFICATION */}
       {toastMessage && (
