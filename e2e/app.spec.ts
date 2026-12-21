@@ -42,7 +42,9 @@ test('no sign-in anywhere: the demo city opens straight away', async ({ page }) 
 
 test('dashboard tabs change the address and the back button returns', async ({ page, isMobile }) => {
   await page.goto('/dashboard');
-  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+  await page.locator('#neurax-dashboard').waitFor(); // the demo city loads on demand
+  const menu = page.getByRole('button', { name: 'Menu' }); // phones only; iPads and desktops show the tabs
+  if (isMobile && (await menu.isVisible())) await menu.click();
   await page.locator('#nav-tab-weekly').click();
   await expect(page).toHaveURL(/\/dashboard\/weekly$/);
   await page.goBack();
