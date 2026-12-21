@@ -55,6 +55,8 @@ export default defineConfig(() => {
     test: {
       environment: 'node',
       include: ['tests/**/*.test.ts'],
+      // Line coverage of the logic files (the screens are covered by the Playwright tests instead).
+      coverage: { include: ['src/services/**', 'src/pages.ts', 'src/utils/**', 'cloudflare/routes.js'], reporter: ['text-summary', 'text'] },
     },
   };
 });

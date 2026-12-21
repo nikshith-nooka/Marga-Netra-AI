@@ -16,7 +16,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,16 +30,19 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: npm run lint
-      - run: npm test
+      - name: Unit tests with coverage (JUnit XML)
+        run: npx vitest run --coverage --reporter=default --reporter=junit --outputFile.junit=test-results/unit-junit.xml
       - run: python3 scripts/ledger_contrast.py
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run build
       - name: No secrets in the built files
         run: "! grep -rEl 'AIza[0-9A-Za-z_-]{20}|sk-[A-Za-z0-9]{20}|ghp_[A-Za-z0-9]{20}|-----BEGIN' dist"
-      - run: npx playwright install --with-deps chromium
+      - run: node cloudflare/prepare.mjs # writes .cloudflare/headers.json for e2e/csp.spec.ts
+      # Device matrix in playwright.config.ts: Chromium phones and desktops, WebKit iPhones and iPads, desktop Firefox.
+      - run: npx playwright install --with-deps chromium webkit firefox
       - run: npx playwright test
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: playwright-report
+          name: test-results
           path: test-results
