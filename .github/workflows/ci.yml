@@ -31,7 +31,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - name: Unit tests with coverage (JUnit XML)
-        run: npx vitest run --coverage --reporter=default --reporter=junit --outputFile.junit=test-results/unit-junit.xml
+        run: npx vitest run --coverage --reporter=default --reporter=junit --outputFile.junit=reports/unit-junit.xml # outside test-results/, which Playwright empties
       - run: python3 scripts/ledger_contrast.py
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run build
@@ -45,4 +45,6 @@ jobs:
         if: always()
         with:
           name: test-results
-          path: test-results
+          path: |
+            test-results
+            reports
