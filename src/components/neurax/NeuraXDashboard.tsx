@@ -177,13 +177,13 @@ export const NeuraXDashboard: React.FC<NeuraXDashboardProps> = ({
               NX
             </div>
             <div>
-              <div className="text-sm font-extrabold tracking-tight flex items-center gap-2">
+              <h1 className="text-sm font-extrabold tracking-tight flex items-center gap-2">
                 <span className="hidden sm:inline">Neura-X Traffic Intelligence</span>
                 <span className="sm:hidden">Neura-X demo</span>
                 <span className="hidden sm:inline text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
                   Demo
                 </span>
-              </div>
+              </h1>
               <div className="hidden sm:block text-[11px] text-slate-400">
                 Demo city network · sample data, not live
               </div>

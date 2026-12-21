@@ -50,7 +50,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
           </span>
 
           {incident.severity === 'critical' && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-500/40">
               <AlertOctagon className="w-3 h-3" />
               Severe
             </span>

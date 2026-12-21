@@ -138,14 +138,14 @@ export const WeeklyView: React.FC = () => {
             >
               <div className="flex items-center justify-between text-xs mb-1">
                 <span className="font-bold">{d.day_name.slice(0, 3)}</span>
-                <span className={`text-[10px] ${isSelected ? 'text-indigo-200' : 'text-slate-400'}`}>
+                <span className={`text-[10px] ${isSelected ? 'text-white' : 'text-slate-400'}`}>
                   {d.peak_hours}
                 </span>
               </div>
               <div className="text-lg font-extrabold tracking-tight">
                 {Math.round(d.avg_congestion * weatherMultiplier)}%
               </div>
-              <div className={`text-[11px] mt-0.5 ${isSelected ? 'text-indigo-100' : 'text-slate-500'}`}>
+              <div className={`text-[11px] mt-0.5 ${isSelected ? 'text-white' : 'text-slate-500'}`}>
                 {d.total_trips_k}k daily trips
               </div>
             </div>
